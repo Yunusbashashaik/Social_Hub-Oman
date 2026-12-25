@@ -3,19 +3,22 @@ import GlassModal from "./GlassModal.jsx";
 import {
   adminCreateService,
   adminDeleteService,
-  adminExportCatalog,
   adminFetchServices,
   adminFetchSettings,
-  adminImportCatalog,
   adminLogin,
   adminSaveService,
   adminSaveSettings,
   adminTranslate,
+  adminUploadCatalogBackup,
   adminValidateSession,
+  adminDownloadCatalogBackup,
   notifyServicesUpdated,
-  apiUrl,
 } from "../lib/adminApi.js";
 import { compressJpeg } from "../lib/compressJpeg.js";
+import { serviceImagePreviewSrc } from "../lib/serviceImageSrc.js";
+
+import ComplaintManager from "./ComplaintManager.jsx";
+import { normalizeSeasonalSettings } from "@shared/seasonal.js";
 
 const TOKEN_KEY = "globalstores_admin_token";
 const TOAST_MS = 3200;
@@ -126,6 +129,8 @@ export default function AdminPanel({ open, onClose, t }) {
   const [draft, setDraft] = useState(emptyServiceDraft);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [seasonal, setSeasonal] = useState(null);
+  const [hasComplaints, setHasComplaints] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState(null);
 
   const [confirmContact, setConfirmContact] = useState(false);
@@ -134,7 +139,7 @@ export default function AdminPanel({ open, onClose, t }) {
 
   const cacheRef = useRef({ services: null, settings: null });
   const toastTimer = useRef(null);
-  const importFileRef = useRef(null);
+  const importInputRef = useRef(null);
 
   const showToast = useCallback((text) => {
     setToast(text);
@@ -161,6 +166,8 @@ export default function AdminPanel({ open, onClose, t }) {
       cacheRef.current.services = list;
       cacheRef.current.settings = settings;
       setServices(list);
+      setSeasonal(normalizeSeasonalSettings(settings.seasonal));
+      setHasComplaints(settings.complaintManagement === true);
       setSettingsDraft(toSettingsDraft(settings));
       return { list, settings };
     },
@@ -251,48 +258,6 @@ export default function AdminPanel({ open, onClose, t }) {
     setImagePreview("");
   };
 
-  const onExportCatalog = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      const blob = await adminExportCatalog(token);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "admin-state.json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast(t.adminExportDone);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onImportCatalogFile = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!window.confirm(t.adminImportConfirm)) return;
-    setBusy(true);
-    setError("");
-    try {
-      const snapshot = JSON.parse(await file.text());
-      await adminImportCatalog(token, snapshot);
-      cacheRef.current = { services: null, settings: null };
-      await prefetch(token);
-      notifyServicesUpdated();
-      showToast(t.adminImportDone);
-    } catch (err) {
-      setError(err.message || "Import failed");
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const openAdd = () => {
     setView("add");
     setDraft(emptyServiceDraft);
@@ -305,6 +270,47 @@ export default function AdminPanel({ open, onClose, t }) {
     setView("edit-menu");
     setError("");
     prefetch(token).catch((err) => setError(err.message));
+  };
+
+  const onExportCatalog = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const blob = await adminDownloadCatalogBackup(token);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "admin-state.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast(t.adminCatalogExported);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onImportCatalog = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      await adminUploadCatalogBackup(token, file);
+      window.dispatchEvent(new Event("gs:settings-updated"));
+      cacheRef.current = { services: null, settings: null };
+      const { list } = await prefetch(token);
+      notifyServicesUpdated(list);
+      showToast(t.adminCatalogImported);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const selectEditSection = async (sectionId) => {
@@ -334,7 +340,11 @@ export default function AdminPanel({ open, onClose, t }) {
     const service = services.find((s) => s.id === id);
     if (service) {
       setDraft(toDraft(service));
-      setImagePreview(service.imageSrc || service.imageUrl || "");
+      setImagePreview(
+        service.imageData
+          ? `data:image/jpeg;base64,${service.imageData}`
+          : service.imageUrl || "",
+      );
     }
     setImageFile(null);
     setError("");
@@ -343,7 +353,11 @@ export default function AdminPanel({ open, onClose, t }) {
   const onPickImage = async (file) => {
     if (!file) return;
     const name = file.name.toLowerCase();
-    const ok = file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|heic)$/i.test(name);
+    const ok =
+      file.type === "image/jpeg" ||
+      file.type === "image/jpg" ||
+      name.endsWith(".jpg") ||
+      name.endsWith(".jpeg");
     if (!ok) {
       setError(t.adminImageJpegOnly);
       return;
@@ -452,7 +466,11 @@ export default function AdminPanel({ open, onClose, t }) {
       notifyServicesUpdated(next);
       setDraft(toDraft(updated));
       setImageFile(null);
-      setImagePreview(updated.imageSrc || updated.imageUrl || "");
+      setImagePreview(
+        updated.imageData
+          ? `data:image/jpeg;base64,${updated.imageData}`
+          : updated.imageUrl || "",
+      );
       showToast(t.adminSaved);
     } catch (err) {
       setError(err.message);
@@ -548,10 +566,25 @@ export default function AdminPanel({ open, onClose, t }) {
     }
   };
 
+  async function saveSeasons(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const saved = await adminSaveSettings(token, { seasonal });
+      cacheRef.current.settings = saved;
+      setSeasonal(normalizeSeasonalSettings(saved.seasonal));
+      showToast(t.adminSettingsSaved);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
   if (!open) return null;
 
   const selectedService = services.find((s) => s.id === selectedId);
   const screenTitle =
+    view === "seasons" ? t.adminSeasonalTitle :
+    view === "complaints" ? t.navComplaint :
     view === "dashboard"
       ? t.adminDashboardTitle
       : view === "add"
@@ -569,7 +602,7 @@ export default function AdminPanel({ open, onClose, t }) {
                   : t.adminNavLabel;
 
   const backTarget =
-    view === "add" || view === "edit-menu"
+    ["seasons", "complaints", "add", "edit-menu"].includes(view)
       ? "dashboard"
       : view.startsWith("edit-")
         ? "edit-menu"
@@ -660,10 +693,33 @@ export default function AdminPanel({ open, onClose, t }) {
           </header>
 
           <div className="admin-fs-body">
+            {view === "complaints" && <ComplaintManager ar={document.documentElement.lang === "ar"} token={token} onBack={goDashboard} />}
+            {view === "seasons" && seasonal && (
+              <form onSubmit={saveSeasons} className="admin-editor seasonal-editor">
+                {error && <p className="error-text" role="alert">{error}</p>}
+                {[
+                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
+                  ["season", t.adminSeasonLabel, t.seasonNames],
+                  ["speed", t.adminSpeedLabel, t.seasonSpeedNames],
+                  ["size", t.adminSizeLabel, t.seasonSizeNames],
+                  ["density", t.adminDensityLabel, t.seasonDensityNames],
+                ].map(([key, label, options]) => (
+                  <label key={key}>{label}
+                    <select value={String(seasonal[key])} disabled={busy} onChange={e =>
+                      setSeasonal({ ...seasonal, [key]: key === "enabled" ? e.target.value === "true" : e.target.value })}>
+                      {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                    </select>
+                  </label>
+                ))}
+                <button className="btn btn-primary" disabled={busy} type="submit">{t.adminSave}</button>
+              </form>
+            )}
             {view === "dashboard" ? (
               <div className="admin-dashboard">
                 <p className="admin-lead">{t.adminDashboardLead}</p>
                 <div className="admin-dashboard-actions">
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}>{t.adminSeasonalTitle}</button>
+                  {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}>{t.navComplaint}</button>}
                   <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}>
                     {t.adminAddServices}
                   </button>
@@ -681,17 +737,17 @@ export default function AdminPanel({ open, onClose, t }) {
                   <button
                     type="button"
                     className="btn btn-ghost admin-dash-card"
-                    onClick={() => importFileRef.current?.click()}
+                    onClick={() => importInputRef.current?.click()}
                     disabled={busy}
                   >
                     {t.adminImportCatalog}
                   </button>
                   <input
-                    ref={importFileRef}
+                    ref={importInputRef}
                     type="file"
                     accept="application/json,.json"
                     hidden
-                    onChange={onImportCatalogFile}
+                    onChange={onImportCatalog}
                   />
                 </div>
                 {error ? <p className="error-text">{error}</p> : null}
@@ -1044,7 +1100,7 @@ function ServiceForm({
         {t.adminImageUpload}
         <input
           type="file"
-          accept="image/*"
+          accept=".jpg,.jpeg,image/jpeg"
           onChange={(e) => onPickImage(e.target.files?.[0])}
           required={requireImage && !imagePreview}
           disabled={disabled}
@@ -1052,14 +1108,7 @@ function ServiceForm({
       </label>
       {imagePreview ? (
         <div className="admin-image-preview">
-          <img
-            src={
-              /^(blob:|data:|https?:)/i.test(imagePreview)
-                ? imagePreview
-                : apiUrl(imagePreview)
-            }
-            alt=""
-          />
+          <img src={serviceImagePreviewSrc(imagePreview, draft)} alt="" />
         </div>
       ) : null}
       <div className="admin-field-head">

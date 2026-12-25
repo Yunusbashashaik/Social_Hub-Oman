@@ -1,6 +1,8 @@
+import { DEFAULT_SEASONAL } from "../../../shared/seasonal.js";
 /** Default site settings seeded into the database on first run. */
 
 export const DEFAULT_SETTINGS = {
+  seasonal: { ...DEFAULT_SEASONAL },
   complaintEmail: "global2stor2@gmail.com",
   whatsappNumbers: ["923254308205", "933274596027"],
   aboutEn:

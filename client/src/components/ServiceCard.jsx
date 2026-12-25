@@ -1,23 +1,18 @@
+import { useEffect, useState } from "react";
 import ServiceIcon from "./ServiceIcon.jsx";
 import OfferBadge from "./OfferBadge.jsx";
 import { isOutOfStock } from "../data/catalog.js";
-import { isActiveOffer } from "@shared/offers.js";
+import { isActiveOffer, isExpiredOffer } from "@shared/offers.js";
 
-/** Compact card matching Picture 2 — description is hidden until View Plans. */
-export default function ServiceCard({
-  service,
-  lang,
-  t,
-  onViewPlans,
-  revealDelay = 0,
-}) {
+export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay = 0 }) {
+  const [now, setNow] = useState(() => Date.now());
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =
     lang === "ar"
       ? service.typeAr || "مشترك / خاص"
       : service.typeEn || "Shared / Private";
   const currency = lang === "ar" ? "ر.ع." : "OMR";
-  const offer = isActiveOffer(service);
+  const offer = isActiveOffer(service, now);
   const oos = !offer && isOutOfStock(service);
   const startingPrice = oos
     ? 0
@@ -26,11 +21,19 @@ export default function ServiceCard({
         service.prices.year ?? Infinity,
       );
 
+  useEffect(() => {
+    if (!service.offerExpiresAt) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [service.id, service.offerExpiresAt]);
+
+  if (isExpiredOffer(service, now)) return null;
+
   return (
     <article
       className={`card service-card${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
       id={service.id}
-      data-reveal
+      data-reveal="up"
       style={{ "--reveal-delay": `${revealDelay}ms` }}
     >
       {offer ? (

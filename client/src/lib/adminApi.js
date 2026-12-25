@@ -1,4 +1,82 @@
-import { filterPublicServices } from "@shared/offers.js";
+function initialCatalog() {
+  try {
+    const list = JSON.parse(document.getElementById("initial-public-catalog")?.textContent || "null");
+    return Array.isArray(list) ? list : null;
+  } catch { return null; }
+}
+let latestCatalog = initialCatalog();
+
+const CATALOG_CACHE_KEY = "globalstores_services_v3";
+const API_BASE_KEY = "globalstores_api_base_v1";
+
+function forCache(service) {
+  if (!service || typeof service !== "object") return service;
+  const next = { ...service };
+  delete next.imageData;
+  if (next.imageSrc?.startsWith("data:")) delete next.imageSrc;
+  const imageUrl = String(next.imageUrl || "");
+  if (imageUrl.startsWith("data:") || imageUrl.startsWith("blob:")) {
+    next.imageUrl = next.id ? `/api/services/${next.id}/image` : null;
+  }
+  return next;
+}
+
+function sanitizeService(service) {
+  return forCache(service);
+}
+
+function readCachedServices() {
+  if (typeof window === "undefined") return null;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY) || "null");
+    if (Array.isArray(parsed)) return parsed.map(sanitizeService);
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function writeCachedServices(services) {
+  if (typeof window === "undefined") return;
+  if (!Array.isArray(services)) return;
+  latestCatalog = services;
+  try {
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(services.map(forCache)));
+  } catch {
+    /* ignore quota */
+  }
+}
+
+const SETTINGS_CACHE_KEY = "globalstores_settings_v1";
+
+function readCachedSettings() {
+  if (typeof window === "undefined") return null;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SETTINGS_CACHE_KEY) || "null");
+    if (parsed && typeof parsed === "object" && parsed.complaintEmail) return parsed;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function writeCachedSettings(settings) {
+  if (typeof window === "undefined") return;
+  if (!settings || typeof settings !== "object") return;
+  try {
+    localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
+  } catch {
+    /* ignore quota */
+  }
+}
+
+export function cachedPublicServices() {
+  return latestCatalog || readCachedServices();
+}
+
+export function cachedPublicSettings() {
+  return readCachedSettings();
+}
 
 function trimSlash(value) {
   return String(value || "").replace(/\/$/, "");
@@ -13,20 +91,11 @@ function candidateBases() {
   if (typeof window !== "undefined") {
     const runtime = window.__GLOBALSTORE_CONFIG__?.apiUrl;
     if (runtime) bases.push(trimSlash(runtime));
-
-    // Prefer the app base path (required for GitHub project Pages).
-    const viteBase = trimSlash(import.meta.env.BASE_URL || "");
-    if (viteBase && viteBase !== "/") {
-      bases.push(trimSlash(`${window.location.origin}${viteBase.startsWith("/") ? viteBase : `/${viteBase}`}`));
-    }
-
+    bases.push(trimSlash(window.location.origin));
     const folder = trimSlash(window.location.pathname.replace(/\/[^/]*$/, ""));
     if (folder && folder !== "/") {
       bases.push(trimSlash(`${window.location.origin}${folder}`));
     }
-
-    // Only probe site origin last; on project Pages this often 404s.
-    bases.push(trimSlash(window.location.origin));
   }
   bases.push(trimSlash(import.meta.env.VITE_API_URL || ""));
   bases.push("");
@@ -36,13 +105,33 @@ function candidateBases() {
 let resolvedBase;
 let backendAvailable;
 
-export function getApiBase() {
+function persistApiBase(base) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(API_BASE_KEY, trimSlash(base));
+  } catch {
+    /* ignore */
+  }
+}
+
+function readPersistedApiBase() {
+  if (typeof window === "undefined") return "";
+  try {
+    return trimSlash(localStorage.getItem(API_BASE_KEY) || "");
+  } catch {
+    return "";
+  }
+}
+
+function getApiBase() {
   if (resolvedBase !== undefined) return resolvedBase;
   if (typeof window !== "undefined") {
     const runtime = window.__GLOBALSTORE_CONFIG__?.apiUrl;
     if (runtime) return trimSlash(runtime);
+    const persisted = readPersistedApiBase();
+    if (persisted) return persisted;
   }
-  return trimSlash(import.meta.env.VITE_API_URL || "");
+  return "";
 }
 
 export function apiUrl(path) {
@@ -50,27 +139,19 @@ export function apiUrl(path) {
 }
 
 async function isLiveHealth(base) {
-  try {
-    const res = await fetch(`${trimSlash(base)}/api/health`, {
-      method: "GET",
-      // Static GitHub Pages has no API — fail fast, avoid noisy retries.
-      signal: AbortSignal.timeout(2500),
-    });
-    if (!res.ok) return false;
-    const data = await res.json().catch(() => null);
-    return Boolean(data && data.ok === true);
-  } catch {
-    return false;
-  }
+  const res = await fetch(`${trimSlash(base)}/api/health`, { method: "GET" });
+  const data = await res.json().catch(() => null);
+  return Boolean(res.ok && data && data.ok === true);
 }
 
-export async function discoverApiBase() {
-  if (backendAvailable === true && resolvedBase !== undefined) return resolvedBase;
+async function discoverApiBase() {
+  if (resolvedBase !== undefined && backendAvailable) return resolvedBase;
   for (const base of candidateBases()) {
     try {
       if (await isLiveHealth(base)) {
         resolvedBase = base;
         backendAvailable = true;
+        persistApiBase(base);
         return base;
       }
     } catch {
@@ -81,13 +162,13 @@ export async function discoverApiBase() {
   return getApiBase();
 }
 
-export async function hasBackendApi() {
-  if (backendAvailable === true) return true;
+async function hasBackendApi() {
+  if (backendAvailable !== undefined) return backendAvailable;
   await discoverApiBase();
   return Boolean(backendAvailable);
 }
 
-export function resetBackendAvailability() {
+function resetBackendAvailability() {
   backendAvailable = undefined;
   resolvedBase = undefined;
 }
@@ -177,12 +258,14 @@ export async function adminCreateService(token, payload, imageFile) {
   formData.append("descriptionAr", payload.descriptionAr || "");
   formData.append("priceMonth", String(payload.prices?.month ?? ""));
   formData.append("priceYear", String(payload.prices?.year ?? ""));
-  formData.append("offerType", payload.offerType || "none");
-  if (payload.offerExpiresAt) {
-    formData.append("offerExpiresAt", payload.offerExpiresAt);
-  }
   if (payload.outOfStock !== undefined) {
     formData.append("outOfStock", String(Boolean(payload.outOfStock)));
+  }
+  if (payload.offerType !== undefined) {
+    formData.append("offerType", payload.offerType || "none");
+  }
+  if (payload.offerExpiresAt !== undefined && payload.offerExpiresAt !== null) {
+    formData.append("offerExpiresAt", String(payload.offerExpiresAt));
   }
   if (imageFile) formData.append("image", imageFile);
 
@@ -217,8 +300,8 @@ export async function adminSaveService(token, id, payload, imageFile) {
     if (payload.offerType !== undefined) {
       formData.append("offerType", payload.offerType || "none");
     }
-    if (payload.offerExpiresAt !== undefined) {
-      formData.append("offerExpiresAt", payload.offerExpiresAt || "");
+    if (payload.offerExpiresAt !== undefined && payload.offerExpiresAt !== null) {
+      formData.append("offerExpiresAt", String(payload.offerExpiresAt));
     }
     formData.append("image", imageFile);
     const data = await requestJson(`/api/admin/services/${id}`, {
@@ -249,7 +332,7 @@ export async function adminSaveSettings(token, patch) {
     body: patch,
   });
   window.dispatchEvent(new Event("gs:settings-updated"));
-  rememberLiveSettings(data.settings);
+  writeCachedSettings(data.settings);
   return data.settings;
 }
 
@@ -257,30 +340,41 @@ export async function adminDeleteService(token, id) {
   await requestJson(`/api/admin/services/${id}`, { method: "DELETE", token });
 }
 
-export async function adminExportCatalog(token) {
-  const res = await fetch(apiUrl("/api/admin/catalog-export"), {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export async function adminDownloadCatalogBackup(token) {
+  let res;
+  try {
+    res = await fetch(apiUrl("/api/admin/catalog-backup"), {
+      method: "GET",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch (err) {
+    throw networkError(err);
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `Export failed (${res.status})`);
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw networkError(err);
   }
   return res.blob();
 }
 
-export async function adminImportCatalog(token, snapshot) {
-  const data = await requestJson("/api/admin/catalog-import", {
+export async function adminUploadCatalogBackup(token, file) {
+  const health = await requestJson("/api/health");
+  if (health.dbEngine !== "mysql") {
+    return requestJson("/api/admin/catalog-import", { method: "POST", token, body: JSON.parse(await file.text()) });
+  }
+  const formData = new FormData();
+  formData.append("snapshot", file);
+  return requestJson("/api/admin/catalog-backup", {
     method: "POST",
     token,
-    body: snapshot,
+    formData,
   });
-  notifyServicesUpdated();
-  window.dispatchEvent(new Event("gs:settings-updated"));
-  return data;
 }
 
 export function notifyServicesUpdated(services) {
-  if (Array.isArray(services)) rememberLiveServices(services);
+  if (Array.isArray(services)) writeCachedServices(services);
   window.dispatchEvent(
     new CustomEvent("gs:services-updated", {
       detail: Array.isArray(services) ? { services } : undefined,
@@ -297,63 +391,29 @@ export async function adminTranslate(token, text) {
   return data.text;
 }
 
-const LIVE_SERVICES_KEY = "gs_live_services_v3";
-const LIVE_SETTINGS_KEY = "gs_live_settings";
-
-function readLiveCache(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
+let pendingCatalog;
+export function fetchPublicServices() {
+  if (!pendingCatalog) {
+    pendingCatalog = loadCatalog().finally(() => { pendingCatalog = null; });
   }
+  return pendingCatalog;
 }
 
-function writeLiveCache(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* quota / private mode */
-  }
-}
-
-export function getCachedPublicSettings() {
-  const cached = readLiveCache(LIVE_SETTINGS_KEY);
-  if (cached && typeof cached === "object") return cached;
-  return null;
-}
-
-export function getCachedPublicServices() {
-  const cached = readLiveCache(LIVE_SERVICES_KEY);
-  if (Array.isArray(cached)) return cached;
-  return [];
-}
-
-export function rememberLiveServices(services) {
-  if (Array.isArray(services)) writeLiveCache(LIVE_SERVICES_KEY, services);
-}
-
-export function rememberLiveSettings(settings) {
-  if (settings && typeof settings === "object") writeLiveCache(LIVE_SETTINGS_KEY, settings);
-}
-
-export async function fetchPublicServices() {
+async function loadCatalog() {
   if (await hasBackendApi()) {
     try {
       const data = await requestJson("/api/services");
       if (Array.isArray(data.services)) {
-        const publicList = filterPublicServices(data.services);
-        writeLiveCache(LIVE_SERVICES_KEY, publicList);
-        return publicList;
+        writeCachedServices(data.services);
+        return data.services;
       }
     } catch {
-      /* fall through to last live catalog */
+      /* fall through to last live catalog, never baked defaults */
     }
   }
-  const cached = readLiveCache(LIVE_SERVICES_KEY);
-  if (Array.isArray(cached)) return cached;
-  return [];
+  const cached = cachedPublicServices();
+  if (cached) return cached;
+  throw new Error("Catalog unavailable");
 }
 
 export async function fetchPublicSettings() {
@@ -361,12 +421,12 @@ export async function fetchPublicSettings() {
     try {
       const data = await requestJson("/api/settings");
       if (data.settings) {
-        writeLiveCache(LIVE_SETTINGS_KEY, data.settings);
+        writeCachedSettings(data.settings);
         return data.settings;
       }
     } catch {
-      /* fall through */
+      /* fall through to last live settings */
     }
   }
-  return readLiveCache(LIVE_SETTINGS_KEY);
+  return readCachedSettings();
 }

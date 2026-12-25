@@ -1,3 +1,7 @@
+# Social Hub Oman MySQL mode
+
+See MYSQL-OMAN.md. The DB_ENGINE=mysql startup uses only MySQL. Never automatically seed or sync from snapshots. Use disposable test databases ending in _test. The storage instructions below apply to legacy mode.
+
 # AGENTS.md
 
 ## Cursor Cloud specific instructions

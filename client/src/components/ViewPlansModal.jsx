@@ -9,8 +9,7 @@ import ServiceIcon from "./ServiceIcon.jsx";
 export default function ViewPlansModal({ service, lang, t, onClose }) {
   const [duration, setDuration] = useState("month");
   const { addItem, getQty, increment, decrement, itemKey } = useCart();
-  const offer = isActiveOffer(service);
-  const oos = !offer && isOutOfStock(service);
+  const oos = !isActiveOffer(service) && isOutOfStock(service);
   const price = oos ? 0 : service.prices[duration];
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =
@@ -34,7 +33,7 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
         <div className="view-plans-hero">
           <ServiceIcon service={service} size="md" />
           <p className="service-card-type">{type}</p>
-          {offer ? (
+          {isActiveOffer(service) ? (
             <OfferBadge service={service} t={t} lang={lang} inline />
           ) : oos ? (
             <p className="service-oos-badge service-oos-badge--inline">{t.outOfStock}</p>

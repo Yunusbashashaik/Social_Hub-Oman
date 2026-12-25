@@ -1,4 +1,6 @@
-import { DEFAULT_SERVICES } from "../../../shared/defaultServices.js";
+import {
+  DEFAULT_SERVICES,
+} from "@shared/defaultServices.js";
 import { DEFAULT_SETTINGS } from "./defaultSettings.js";
 
 let supportNumbers = [...DEFAULT_SETTINGS.whatsappNumbers];
@@ -23,31 +25,15 @@ export function buildWhatsAppUrl(phone, message) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildOrderMessage(service, durationKey, priceAmount, lang) {
-  const durationEn = durationKey === "month" ? "1 Month" : "1 Year";
-  const durationAr = durationKey === "month" ? "شهر واحد" : "سنة واحدة";
-  if (lang === "ar") {
-    return `مرحباً فريق دعم Social Hub، أود شراء الاشتراك التالي:
+/** Fallback catalog if the API is unavailable. */
+export const SERVICES = structuredClone(DEFAULT_SERVICES);
 
-الدولة: عُمان
-الخدمة: ${service.nameAr}
-المدة: ${durationAr}
-السعر: ${priceAmount} ر.ع.
-
-يرجى تزويدي بتفاصيل الدفع وإتمام طلبي.`;
-  }
-  return `Hello Social Hub Support Team, I would like to purchase the following subscription:
-
-Country: Oman
-Service: ${service.nameEn}
-Duration: ${durationEn}
-Price: ${priceAmount} OMR
-
-Please provide payment details and complete my order.`;
-}
-
-/** Bundled catalog used when the API is down; live listings still come from SQLite. */
-export const SERVICES = DEFAULT_SERVICES;
+/** Featured names shown in the Subscriptions dropdown (first 3 live services). */
+export const FEATURED_SERVICE_IDS = [
+  "netflix-prime-combo",
+  "prime-video-shared",
+  "prime-video-private",
+];
 
 export async function fetchServices() {
   const { fetchPublicServices } = await import("../lib/adminApi.js");
@@ -60,23 +46,4 @@ export function isOutOfStock(service) {
   const month = Number(service.prices?.month);
   const year = Number(service.prices?.year);
   return month === 0 || year === 0;
-}
-
-export function filterServices(services, query) {
-  const q = String(query || "").trim().toLowerCase();
-  if (!q) return services;
-  return services.filter((service) => {
-    const haystack = [service.nameEn, service.nameAr]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
-  });
-}
-
-export function ownerDisplayNames(text) {
-  return String(text || "")
-    .replace(/^(owned\s*(?:&\s*managed\s*)?by)\s+/i, "")
-    .replace(/^(مملوك(?:ة)?(?:\s*ويُدار(?:ة)?)?\s*بواسطة)\s+/i, "")
-    .trim();
 }

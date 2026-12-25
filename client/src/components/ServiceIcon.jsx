@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
-import { serviceImageUrl } from "../data/serviceImages.js";
-import { apiUrl } from "../lib/adminApi.js";
+import { serviceImageCandidates } from "../lib/serviceImageSrc.js";
 
-/** Artwork from an admin upload, with initials fallback when none is set. */
+/** Brand artwork from DB upload or static public assets, with SVG fallback. */
 export default function ServiceIcon({ service, size = "md" }) {
   const accent = service.accent || "#0055ff";
   const id = service.id || "";
-  const uploaded = resolveUploadedSrc(service);
-  const bundled = serviceImageUrl(id);
-  const [src, setSrc] = useState(uploaded || bundled);
-  const [failed, setFailed] = useState(false);
   const name = service.nameEn || id;
+  const candidates = serviceImageCandidates(service);
+  const [index, setIndex] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    setSrc(uploaded || bundled);
+    setIndex(0);
     setFailed(false);
-  }, [uploaded, bundled]);
+  }, [service.id, service.imageSrc, service.imageUrl, service.imageData, service.updatedAt]);
+
+  const imageUrl = !failed ? candidates[index] : null;
 
   return (
     <div
@@ -25,51 +25,29 @@ export default function ServiceIcon({ service, size = "md" }) {
     >
       <span className="service-icon-glow" />
       <span className="service-icon-mark" data-brand={id}>
-        {src && !failed ? (
+        {imageUrl ? (
           <img
+            key={`${id}:${imageUrl}`}
             className="service-icon-img"
-            src={src}
+            src={imageUrl}
             alt=""
             loading="lazy"
             decoding="async"
             onError={() => {
-              const blobUrl = id
-                ? apiUrl(`/api/services/${encodeURIComponent(id)}/image`)
-                : null;
-              if (blobUrl && src !== blobUrl) {
-                setSrc(blobUrl);
-                return;
-              }
-              if (bundled && src !== bundled) {
-                setSrc(bundled);
-                return;
-              }
-              setFailed(true);
+              setIndex((current) => {
+                if (current + 1 < candidates.length) return current + 1;
+                setFailed(true);
+                return current;
+              });
             }}
           />
         ) : null}
-        <span hidden={Boolean(src) && !failed} className="service-icon-fallback">
+        <span hidden={Boolean(imageUrl)} className="service-icon-fallback">
           {renderFallback(id, accent, name)}
         </span>
       </span>
     </div>
   );
-}
-
-function resolveUploadedSrc(service) {
-  const src = service?.imageSrc || "";
-  if (src.startsWith("data:") || src.startsWith("blob:")) return src;
-  const url = service?.imageUrl || "";
-  if (!url) {
-    if (service?.hasCustomImage && service.id) {
-      return apiUrl(`/api/services/${encodeURIComponent(service.id)}/image`);
-    }
-    return null;
-  }
-  if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("http")) {
-    return url;
-  }
-  return apiUrl(url);
 }
 
 function renderFallback(id, accent, name) {

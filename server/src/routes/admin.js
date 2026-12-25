@@ -41,3 +41,6 @@ adminRouter.get("/settings", requireAdmin, getAdminSettings);
 adminRouter.put("/settings", requireAdmin, putAdminSettings);
 adminRouter.get("/catalog-export", requireAdmin, exportAdminCatalog);
 adminRouter.post("/catalog-import", requireAdmin, importAdminCatalog);
+
+// Keep the existing SQLite catalog tools available until the MySQL cutover.
+adminRouter.get("/catalog-backup", requireAdmin, exportAdminCatalog);
