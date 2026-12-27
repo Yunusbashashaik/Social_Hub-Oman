@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://socialhubomr.com/sitemap.xml
