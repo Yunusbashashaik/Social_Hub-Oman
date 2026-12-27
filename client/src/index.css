@@ -3639,13 +3639,13 @@ body.rtl .catalog-search { margin-left: 0; margin-right: auto; }
   #admin-fs-title { font-size: .95rem; }
 }
 
-/* Match Kuwait's desktop hero height while covering wide displays with Oman's artwork.
-   Apply to wide screens regardless of input device; retain narrow-screen rules. */
+/* Match the Kuwait reference: equal 3.4% side gutters on wide screens. */
 @media (min-width: 901px) {
   .hero-banner {
     min-height: min(88vh, 760px, 51.3vw);
   }
   .hero-banner-media {
+    inset-inline: 3.4%;
     background-size: cover;
     background-position: center center;
   }
