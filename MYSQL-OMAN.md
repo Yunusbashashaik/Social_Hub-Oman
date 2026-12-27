@@ -47,9 +47,10 @@ When the original SQLite file is unavailable on redeploy, use this route only wi
 
 For PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, leave the injected connection credentials and the catalog alone. Confirm the endpoint configuration with GoDaddy. Test in Preview first.
 
-- The default uses the hosting credentials alone. There is no automatic TLS retry. Leave DB_SSL, DB_SSL_CA and DB_TLS_SERVERNAME unset for platform-managed connections.
+- For the GoDaddy Hosted Database private IPv4 endpoint without a DNS name, set GODADDY_DB_TLS=true in Preview secrets and update Preview from main. Leave DB_SSL, DB_SSL_CA, DB_TLS_SERVERNAME and DB_SERVER_PUBLIC_KEY unset for this mode. It requires TLS and verifies the certificate chain using Node's trust store. It cannot verify the server hostname. Prefer full identity verification when a matching name becomes available. TLS errors stop startup without an unencrypted retry.
+- Without any of these options the original connection settings remain unchanged. After a successful catalog import keep OMAN_SETUP unset and verify the service count and admin sign-in before publishing.
 - For direct TLS through an injected private IP, only set DB_TLS_SERVERNAME to the exact DNS name independently confirmed by the provider for this instance. This enables verified TLS and keeps the TCP destination unchanged. Never guess this value from logs.
 - If the database endpoint supports direct MySQL TLS with a matching hostname, use DB_SSL=true. If required, put GoDaddy's trusted PEM CA certificate in DB_SSL_CA. Providing the CA also enables verified TLS.
 - If the managed endpoint requires a non-TLS client connection, obtain its MySQL caching_sha2_password RSA public key from GoDaddy over a trusted channel and set DB_SERVER_PUBLIC_KEY to that PEM. This protects the password exchange only. Keep DB_SSL_CA unset and DB_SSL unset for this mode. Update the key when the host rotates it.
-- PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. TLS takes precedence. Do not enable unverified key retrieval or disable certificate validation.
+- PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. Choose a single authentication mode. Do not enable unverified key retrieval or disable certificate validation.
 - Verify Preview health and all catalog rows before applying the same connection option to Publish. Do not sync setup-only flags. No import or schema change is needed.

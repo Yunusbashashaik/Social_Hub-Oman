@@ -358,3 +358,24 @@ test('a database outage produces a safe 503 during sign-in and health checks', a
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('GoDaddy hosted TLS requires a private endpoint and validates the certificate chain', async () => {
+  const env = { DB_HOST: '10.1.2.3', DB_USER: 'test', DB_PASSWORD: 'fixture',
+    DB_NAME: 'fixture_test', GODADDY_DB_TLS: 'true' };
+  const pool = createPool(env);
+  try {
+    const config = pool.pool.config.connectionConfig;
+    assert.equal(config.host, env.DB_HOST);
+    assert.equal(config.ssl.rejectUnauthorized, true);
+    assert.equal(config.ssl.verifyIdentity, false);
+    assert.equal(config.ssl.ca, undefined);
+    assert.ok(!config.allowPublicKeyRetrieval);
+  } finally { await pool.end(); }
+  for (const host of ['db.example.org', '203.0.113.10', '172.32.1.1', '10.2.3.4.example.org']) {
+    assert.throws(() => createPool({ ...env, DB_HOST: host }), /private IPv4/);
+  }
+  for (const key of ['DB_SSL', 'DB_TLS_SERVERNAME', 'DB_SSL_CA', 'DB_SERVER_PUBLIC_KEY']) {
+    assert.throws(() => createPool({ ...env, [key]: 'configured' }), /separately/);
+  }
+  assert.throws(() => createPool({ ...env, GODADDY_DB_TLS: 'yes' }), /must be true or false/);
+});
