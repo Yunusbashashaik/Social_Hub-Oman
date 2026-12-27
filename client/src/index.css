@@ -3640,8 +3640,8 @@ body.rtl .catalog-search { margin-left: 0; margin-right: auto; }
 }
 
 /* Match Kuwait's desktop hero height while covering wide displays with Oman's artwork.
-   Keep existing touch/mobile layouts, including mobile desktop-site mode. */
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+   Apply to wide screens regardless of input device; retain narrow-screen rules. */
+@media (min-width: 901px) {
   .hero-banner {
     min-height: min(88vh, 760px, 51.3vw);
   }
