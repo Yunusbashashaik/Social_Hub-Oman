@@ -3638,3 +3638,15 @@ body.rtl .catalog-search { margin-left: 0; margin-right: auto; }
   .admin-fs-header { grid-template-columns: auto 1fr auto; gap: 6px; }
   #admin-fs-title { font-size: .95rem; }
 }
+
+/* Match Kuwait's desktop hero height while covering wide displays with Oman's artwork.
+   Keep existing touch/mobile layouts, including mobile desktop-site mode. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .hero-banner {
+    min-height: min(88vh, 760px, 51.3vw);
+  }
+  .hero-banner-media {
+    background-size: cover;
+    background-position: center center;
+  }
+}
