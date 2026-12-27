@@ -1,3 +1,5 @@
+import { sendStorefront } from "./storefront.js";
+import { listPublicServices } from "./models/Service.js";
 import cors from "cors";
 import express from "express";
 import path from "path";
@@ -41,12 +43,14 @@ app.use("/api/admin", adminRouter);
 app.use("/api/complaints", complaintRouter);
 
 const clientDist = path.join(__dirname, "..", "..", "client", "dist");
-app.use(express.static(clientDist));
+const sendPage = (req, res, next) => {
+  sendStorefront(req, res, clientDist, listPublicServices).catch(next);
+};
+app.get(["/", "/index.html"], sendPage);
+app.use(express.static(clientDist, { index: false }));
 app.get("*", (req, res, next) => {
   if (req.path.startsWith("/api")) return next();
-  res.sendFile(path.join(clientDist, "index.html"), (err) => {
-    if (err) next();
-  });
+  sendPage(req, res, next);
 });
 
 export function startServer() {

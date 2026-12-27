@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_SETTINGS } from "../data/defaultSettings.js";
 import { cachedPublicSettings, fetchPublicSettings } from "../lib/adminApi.js";
 
@@ -12,10 +12,12 @@ export function SettingsProvider({ children }) {
     () => cachedPublicSettings() || DEFAULT_SETTINGS,
   );
 
+  const revision = useRef(0);
   const refreshSettings = useCallback(async () => {
+    const request = ++revision.current;
     try {
       const next = await fetchPublicSettings();
-      if (next) setSettings(next);
+      if (next && request === revision.current) setSettings(next);
     } catch {
       /* keep last known settings */
     }
@@ -23,16 +25,31 @@ export function SettingsProvider({ children }) {
 
   useEffect(() => {
     refreshSettings();
-    const onUpdate = () => {
-      refreshSettings();
+    const onUpdate = (event) => {
+      if (event.detail) {
+        // Apply the saved season immediately, even over an open admin dialog.
+        revision.current++;
+        setSettings(event.detail);
+      } else {
+        refreshSettings();
+      }
     };
+    const poll = () => {
+      if (!document.hidden) refreshSettings();
+    };
+    const interval = window.setInterval(poll, 30000);
+    document.addEventListener("visibilitychange", poll);
     window.addEventListener("gs:settings-updated", onUpdate);
-    return () => window.removeEventListener("gs:settings-updated", onUpdate);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener("gs:settings-updated", onUpdate);
+    };
   }, [refreshSettings]);
 
   const value = useMemo(
-    () => ({ settings }),
-    [settings],
+    () => ({ settings, refreshSettings }),
+    [settings, refreshSettings],
   );
 
   return (

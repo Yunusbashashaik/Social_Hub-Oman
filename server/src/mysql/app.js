@@ -1,3 +1,4 @@
+import { sendStorefront } from "../storefront.js";
 import { migrateOnce } from './migrate.js';
 import express from 'express';
 import cors from 'cors';
@@ -224,20 +225,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found.' }));
   const dist = path.join(root, 'client/dist');
   const sendPage = wrap(async (req, res) => {
-    let html = await fs.readFile(path.join(dist, 'index.html'), 'utf8');
-    if (/^\/complaint\/?$/.test(req.path)) {
-      html = html.replaceAll('https://socialhubomr.com/"', 'https://socialhubomr.com/complaint"')
-        .replace(/<title>.*?<\/title>/, '<title>Submit a Complaint — Social Hub Oman</title>')
-        .replace(/<meta name="description"[^>]*>/, '<meta name="description" content="Contact Social Hub Oman about an issue with your subscription." />')
-        .replace(/<link rel="preload" as="image"[^>]*>/g, '');
-      return res.set('Cache-Control', 'no-store').type('html').send(html);
-    }
-    let catalog = null;
-    try { catalog = await publicServices(); }
-    catch (error) { console.error('Initial catalog unavailable:', error.code || error.name); }
-    const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
-    const bootstrap = '<script type="application/json" id="initial-public-catalog">' + json + '</script>';
-    res.set('Cache-Control', 'no-store').type('html').send(html.replace('<head>', () => '<head>' + bootstrap));
+    await sendStorefront(req, res, dist, publicServices);
   });
   app.get(['/', '/index.html'], sendPage);
   app.use(express.static(dist, { index: false }));

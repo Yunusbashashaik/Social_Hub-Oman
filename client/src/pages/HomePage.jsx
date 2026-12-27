@@ -12,9 +12,12 @@ import { filterPublicServices } from "@shared/offers.js";
 
 export default function HomePage({ lang, t }) {
   const [services, setServices] = useState(
-    () => cachedPublicServices(),
+    () => {
+      const cached = cachedPublicServices();
+      return cached?.length ? cached : null;
+    },
   );
-  const [loadError, setLoadError] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [plansService, setPlansService] = useState(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
@@ -36,7 +39,7 @@ export default function HomePage({ lang, t }) {
       if (Array.isArray(fromEvent)) {
         if (!cancelled) {
           setServices(fromEvent);
-          setLoadError("");
+          setLoadError(false);
         }
         return;
       }
@@ -44,12 +47,12 @@ export default function HomePage({ lang, t }) {
         .then((list) => {
           if (!cancelled && request === revision && Array.isArray(list)) {
             setServices(list);
-            setLoadError("");
+            setLoadError(false);
           }
         })
         .catch(() => {
           if (!cancelled && request === revision) {
-            setLoadError(t.servicesLoadFallback);
+            setLoadError(true);
           }
         });
     };
@@ -59,7 +62,7 @@ export default function HomePage({ lang, t }) {
       cancelled = true;
       window.removeEventListener("gs:services-updated", load);
     };
-  }, [t.servicesLoadFallback]);
+  }, []);
 
   const visibleServices = useMemo(
     () => filterCatalog(filterPublicServices(services || []).filter(
@@ -202,6 +205,7 @@ export default function HomePage({ lang, t }) {
               onQueryChange={setQuery}
               placeholder={t.catalogSearchPlaceholder}
               label={t.catalogSearchLabel}
+              clearLabel={t.searchClear}
             />
           </div>
           <div className="catalog-filters" role="group" aria-label={lang === "ar" ? "فئة الخدمة" : "Service category"}>
@@ -212,8 +216,14 @@ export default function HomePage({ lang, t }) {
               </button>
             ))}
           </div>
-          {loadError ? <p className="catalog-note">{loadError}</p> : null}
-          {services === null ? null : visibleServices.length ? (
+          {loadError && (
+            <p className="catalog-note" role="status">
+              {services?.length ? t.servicesLoadFallback : (lang === "ar"
+                ? "تعذر تحميل الاشتراكات. يرجى إعادة المحاولة."
+                : "Unable to load subscriptions. Please try again.")}
+            </p>
+          )}
+          {services === null || (loadError && !services.length) ? null : visibleServices.length ? (
             <ServicesSection
               services={visibleServices}
               lang={lang}
@@ -222,7 +232,11 @@ export default function HomePage({ lang, t }) {
             />
           ) : (
             <p className="catalog-empty" role="status">
-              {query.trim() || category !== "all" ? t.catalogSearchEmpty : t.catalogEmpty}
+              {query.trim()
+                ? t.catalogSearchEmpty.replace("{query}", () => query.trim())
+                : category !== "all"
+                  ? (lang === "ar" ? "لا توجد اشتراكات في هذه الفئة." : "No subscriptions in this category.")
+                  : t.catalogEmpty}
               {(query.trim() || category !== "all") && (
                 <button type="button" onClick={() => { setCategory("all"); setQuery(""); }}>
                   {lang === "ar" ? "عرض الكل" : "Show all"}

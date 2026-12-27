@@ -203,6 +203,7 @@ async function requestJson(path, { method = "GET", body, token, formData } = {})
   let res;
   try {
     res = await fetch(apiUrl(path), {
+      cache: "no-store",
       method,
       headers,
       body: formData || (body !== undefined ? JSON.stringify(body) : undefined),
@@ -331,8 +332,8 @@ export async function adminSaveSettings(token, patch) {
     token,
     body: patch,
   });
-  window.dispatchEvent(new Event("gs:settings-updated"));
   writeCachedSettings(data.settings);
+  window.dispatchEvent(new CustomEvent("gs:settings-updated", { detail: data.settings }));
   return data.settings;
 }
 
@@ -408,11 +409,10 @@ async function loadCatalog() {
         return data.services;
       }
     } catch {
-      /* fall through to last live catalog, never baked defaults */
+      /* Keep the existing catalog visible and report the failed refresh. */
     }
   }
-  const cached = cachedPublicServices();
-  if (cached) return cached;
+  // The page retains its last catalog and indicates that the live refresh failed.
   throw new Error("Catalog unavailable");
 }
 

@@ -9,7 +9,7 @@ import {
   parseOfferExpiry,
 } from "../../../shared/offers.js";
 
-function rowToService(row) {
+function rowToService(row, inlineImage = true) {
   if (!row) return null;
   const outOfStock = Boolean(row.out_of_stock);
   const month = outOfStock ? 0 : Number(row.price_month);
@@ -27,7 +27,9 @@ function rowToService(row) {
     descriptionAr: row.description_ar,
     prices: { month, year },
     imageUrl: row.image_url || null,
-    imageSrc: blobToDataUrl(row.image_blob),
+    imageSrc: inlineImage
+      ? blobToDataUrl(row.image_blob)
+      : (row.image_blob ? `/api/services/${encodeURIComponent(row.id)}/image` : null),
     hasCustomImage: Boolean(row.image_url || row.image_blob),
     outOfStock,
     offerType,
@@ -100,15 +102,20 @@ function blobToDataUrl(value) {
   return `data:${blobMime(buf)};base64,${buf.toString("base64")}`;
 }
 
-export function listServices() {
+function serviceRows() {
   const rows = getDb()
     .prepare("SELECT * FROM services ORDER BY sort_order ASC, name_en ASC")
     .all();
-  return rows.map(rowToService);
+  return rows;
+}
+
+export function listServices() {
+  return serviceRows().map(row => rowToService(row));
 }
 
 export function listPublicServices(now = Date.now()) {
-  return listServices().filter((service) => !isExpiredOffer(service, now));
+  return serviceRows().map(row => rowToService(row, false))
+    .filter(service => !isExpiredOffer(service, now));
 }
 
 export function getServiceById(id) {

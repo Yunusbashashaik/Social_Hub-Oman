@@ -698,8 +698,8 @@ export default function AdminPanel({ open, onClose, t }) {
               <form onSubmit={saveSeasons} className="admin-editor seasonal-editor">
                 {error && <p className="error-text" role="alert">{error}</p>}
                 {[
-                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
                   ["season", t.adminSeasonLabel, t.seasonNames],
+                  ["enabled", t.adminAnimationLabel, { true: t.adminAnimationOn, false: t.adminAnimationOff }],
                   ["speed", t.adminSpeedLabel, t.seasonSpeedNames],
                   ["size", t.adminSizeLabel, t.seasonSizeNames],
                   ["density", t.adminDensityLabel, t.seasonDensityNames],

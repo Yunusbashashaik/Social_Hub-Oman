@@ -185,7 +185,7 @@ describe("services + admin API", () => {
     assert.match(String(update.body.service.imageSrc || ""), /^data:image\//);
     const listed = await request(app).get("/api/services");
     const item = listed.body.services.find((s) => s.id === streamId);
-    assert.match(String(item.imageSrc || ""), /^data:image\//);
+    assert.equal(item.imageSrc, `/api/services/${encodeURIComponent(streamId)}/image`);
     const imageUrl = update.body.service.imageUrl;
     assert.match(String(imageUrl), /\/api\/uploads\/services\//);
 
@@ -193,7 +193,7 @@ describe("services + admin API", () => {
     const filename = String(imageUrl).split("/").pop();
     fs.rmSync(path.join(SERVICE_UPLOADS_DIR, filename), { force: true });
 
-    const img = await request(app).get(`/api/services/${streamId}/image`);
+    const img = await request(app).get(item.imageSrc);
     assert.equal(img.status, 200);
     assert.ok(Buffer.byteLength(img.body) > 0);
   });
