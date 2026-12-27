@@ -1,21 +1,24 @@
-name: Deploy to GitHub Pages
+name: Deploy site on main
 
-# Store URL: https://yunusbashashaik.github.io/Social_Hub-Oman/
-# Pages may be "main / (root)" or "gh-pages / (root)" or GitHub Actions.
-# This job publishes all three so a 404 cannot come from a missing index.html.
+# Single-branch deploy. Builds the client and commits the site to the repo root.
+# GitHub Pages should use: branch main · folder / (root)
+# https://yunusbashashaik.github.io/Social_Hub-Oman/
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "index.html"
+      - "404.html"
+      - "assets/**"
+      - ".nojekyll"
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-deploy
+  group: pages-deploy-main
   cancel-in-progress: true
 
 jobs:
@@ -36,46 +39,19 @@ jobs:
         env:
           VITE_BASE_PATH: /Social_Hub-Oman/
 
-      - name: SPA fallback + Jekyll bypass
+      - name: Publish built site to repository root on main
         run: |
-          cp client/dist/index.html client/dist/404.html
-          touch client/dist/.nojekyll
-
-      - name: Copy built site to repository root (Pages source: main /)
-        run: |
-          cp client/dist/index.html index.html
+          rm -rf assets
+          cp -a client/dist/. .
           cp client/dist/index.html 404.html
           touch .nojekyll
-          rm -rf assets
-          cp -a client/dist/assets assets
-          rm -rf service-photos
-          cp -a client/dist/service-photos service-photos
-          for f in favicon.ico favicon.jpg hero-wallpaper-hd.jpg hero-wallpaper.jpg logo.jpg runtime-config.js sitemap.xml wallpaper-source.jpg; do
-            if [ -f "client/dist/$f" ]; then cp "client/dist/$f" "$f"; fi
-          done
-
-      - name: Commit Pages files on main
-        if: github.ref == 'refs/heads/main'
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "[skip ci] Refresh GitHub Pages files on main"
-          file_pattern: index.html 404.html .nojekyll assets service-photos favicon.ico favicon.jpg hero-wallpaper-hd.jpg hero-wallpaper.jpg logo.jpg runtime-config.js sitemap.xml wallpaper-source.jpg
-
-      - name: Publish to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./client/dist
-          publish_branch: gh-pages
-          force_orphan: true
-
-      - uses: actions/configure-pages@v5
-        continue-on-error: true
-
-      - uses: actions/upload-pages-artifact@v3
-        continue-on-error: true
-        with:
-          path: ./client/dist
-
-      - uses: actions/deploy-pages@v4
-        continue-on-error: true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html 404.html .nojekyll assets service-photos logo.jpg \
+            favicon.ico runtime-config.js robots.txt sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No Pages files changed"
+            exit 0
+          fi
+          git commit -m "Publish GitHub Pages from main root"
+          git push origin HEAD:main
