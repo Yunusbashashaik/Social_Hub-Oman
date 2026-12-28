@@ -1,0 +1,16 @@
+/* Oman catalog glass theme; scoped to subscription cards and plan dialog. */
+.card.service-card { background: linear-gradient(145deg,color-mix(in srgb,var(--brand) 28%,#11182e),#081020 52%,color-mix(in srgb,var(--brand) 24%,#101226)) !important; border:1px solid color-mix(in srgb,var(--brand) 65%,#aabfff); border-radius:16px; color:#fff; box-shadow:inset 0 0 18px color-mix(in srgb,var(--brand) 22%,transparent),0 4px 14px #0005; }
+.service-card .service-card-name,.service-card .price-tag {color:#fff!important}
+.service-card .service-card-type,.service-card .service-price-label,.service-card .service-price-meta {color:#c4d1e6!important}
+.service-card .service-price-row {border-color:#ffffff20}
+.service-card .service-icon {width:clamp(44px,6vw,76px);height:clamp(44px,6vw,76px);max-width:100%;margin-inline:auto}
+.service-card .btn-view-plans,.subscription-plan-glass .btn-add-cart {border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 70%,#fff),color-mix(in srgb,var(--brand) 65%,#10152c))!important;color:white!important;border:1px solid #ffffff80;box-shadow:inset 0 0 10px #ffffff35,0 0 10px color-mix(in srgb,var(--brand) 40%,transparent)}
+.service-card .btn-view-plans:disabled,.subscription-plan-glass button:disabled {opacity:.65;cursor:not-allowed;box-shadow:none}
+.glass-modal.subscription-plan-glass {background:linear-gradient(145deg,#17213c,#080e20 55%,#281637)!important;color:#fff;border:1px solid #778de0;border-radius:22px;width:min(92vw,480px);max-height:88dvh;overflow:auto}
+.subscription-plan-glass .glass-modal-header h2,.subscription-plan-glass .service-card-type {color:#fff!important}
+.subscription-plan-glass .view-plans-desc {background:#ffffff08!important;color:#e5eafa!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.subscription-plan-glass .choose-plan-title {font-size:1.05rem;margin:12px 0 8px;color:#fff}
+.subscription-plan-glass .price-toggle {display:grid;grid-template-columns:1fr;gap:10px}
+.subscription-plan-glass .price-toggle button {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff08;color:#fff}
+.subscription-plan-glass .price-toggle button.active {border:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 23%,#11172b);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 45%,transparent)}
+.subscription-plan-glass .plan-price {color:#fff;font-weight:800}
