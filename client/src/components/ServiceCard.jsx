@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./subscription-glass.css";
 import ServiceIcon from "./ServiceIcon.jsx";
 import OfferBadge from "./OfferBadge.jsx";
 import { isOutOfStock } from "../data/catalog.js";
@@ -34,7 +35,7 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
       className={`card service-card${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
       id={service.id}
       data-reveal="up"
-      style={{ "--reveal-delay": `${revealDelay}ms` }}
+      style={{ "--reveal-delay": `${revealDelay}ms`, "--brand": service.accent || "#168bff" }}
     >
       {offer ? (
         <OfferBadge service={service} t={t} lang={lang} />
@@ -61,12 +62,12 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
               d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"
             />
           </svg>
-          <span>{t.month}</span>
+          <span>{service.prices.month <= service.prices.year ? t.month : t.year}</span>
         </div>
         <div className="service-price-start">
           <span className="service-price-label">{t.startingFrom}</span>
           <strong className="price-tag">
-            {startingPrice} {currency}
+            {oos ? t.outOfStock : `${startingPrice} ${currency}`}
           </strong>
         </div>
       </div>
@@ -74,9 +75,10 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
       <button
         type="button"
         className="btn btn-primary btn-view-plans"
+        disabled={oos}
         onClick={() => onViewPlans?.(service)}
       >
-        {t.viewPlans}
+        {oos ? t.outOfStock : t.viewPlans}
       </button>
     </article>
   );
