@@ -43,3 +43,20 @@
 .card.service-card.neon-subscription > :not(.service-oos-badge) {position:relative;z-index:1;}
 .card.service-card.neon-subscription > .service-oos-badge {z-index:3;}
 .card.service-card.neon-subscription .btn-view-plans:not(:disabled) {background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 45%,#11182c),color-mix(in srgb,var(--neon) 75%,#11182c))!important;box-shadow:inset 0 0 8px var(--neon),0 0 8px color-mix(in srgb,var(--neon) 65%,transparent)!important;}
+
+/* Brand-specific animated decorative geometry. Keep content above the artwork. */
+.card.service-card.neon-subscription > svg.card-atmosphere {position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:0!important;pointer-events:none;color:var(--neon);opacity:.62;filter:drop-shadow(0 0 3px currentColor);overflow:hidden;}
+.card.service-card.neon-subscription > :not(.card-atmosphere):not(.service-oos-badge) {z-index:1;}
+.card.service-card.neon-subscription::before {opacity:.35!important;}
+.atmosphere-motion {transform-box:fill-box;transform-origin:center;animation:oman-atmosphere-drift 9s ease-in-out infinite alternate;animation-delay:var(--phase);}
+.atmosphere-film .atmosphere-motion {animation-name:oman-film-drift;}
+.atmosphere-orbit .atmosphere-motion,.atmosphere-network .atmosphere-motion {animation-name:oman-orbit-drift;animation-duration:14s;}
+.atmosphere-bar {transform-box:fill-box;transform-origin:bottom;animation:oman-equalizer 2.4s ease-in-out infinite alternate;}
+.atmosphere-stars .atmosphere-motion {animation-name:oman-stars-drift;}
+@keyframes oman-atmosphere-drift {from{transform:translate(-5px,5px) scale(.96)}to{transform:translate(7px,-7px) scale(1.12)}}
+@keyframes oman-film-drift {from{transform:translateY(-12px)}to{transform:translateY(15px)}}
+@keyframes oman-orbit-drift {from{transform:rotate(-12deg) scale(.95)}to{transform:rotate(18deg) scale(1.08)}}
+@keyframes oman-equalizer {from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+@keyframes oman-stars-drift {from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(-5px)}}
+.neon-subscription .service-card-name,.neon-subscription .service-card-type,.neon-subscription .neon-price {text-shadow:0 1px 4px #030712,0 0 7px #030712;}
+@media(prefers-reduced-motion:reduce){.card-atmosphere *{animation:none!important}}
