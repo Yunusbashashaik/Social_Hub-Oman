@@ -416,8 +416,11 @@ export default function Layout({ lang, setLang, t }) {
             </strong>
             <p className="footer-meta-line">
               <span>{t.ownedManagedBy} {ownersText}</span>
+            </p>
+          </div>
+          <div className="footer-contact-block">
               <span className="footer-phones">
-                <span>{lang === "ar" ? "الهاتف" : "Mobile No."}:</span>
+                <span>{lang === "ar" ? "واتساب" : "WhatsApp"}:</span>
                 {whatsappNumbers.map((num, index) => (
                   <span key={num}>
                     {index > 0 && "· "}<bdi dir="ltr">{formatWhatsAppDisplay(num)}</bdi>
@@ -428,7 +431,6 @@ export default function Layout({ lang, setLang, t }) {
                 {lang === "ar" ? "البريد الإلكتروني" : "Email Id"}:{" "}
                 <a dir="ltr" href={`mailto:${complaintEmail}`}>{complaintEmail}</a>
               </span>
-            </p>
           </div>
           <div className="developer-credit" dir="ltr">
             <span>Designed &amp; Developed by</span>
