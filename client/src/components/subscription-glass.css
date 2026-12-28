@@ -106,3 +106,19 @@
 .site-footer .developer-credit {justify-self:end;text-align:start;}
 @media(max-width:600px){.site-footer .footer-grid.footer-grid--compact {grid-template-columns:1fr!important;gap:14px;text-align:center;}.site-footer .footer-contact-block {align-items:center;}.site-footer .footer-contact-block .footer-phones,.site-footer .footer-contact-block .footer-email {justify-content:center;}.site-footer .developer-credit {justify-self:center;text-align:center;}}
 @media(prefers-reduced-motion:reduce){.card.service-card.neon-subscription::before,.site-footer::before{animation:none!important;}}
+
+/* Approved reference: header controls, contact icons and luminous glass trim. */
+.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){background:transparent!important;border-color:transparent!important;box-shadow:none!important;}
+.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle):focus-visible{outline:2px solid #81caff!important;outline-offset:2px;}
+.site-footer .footer-contact-block .footer-email{order:-1;}
+.site-footer .footer-wa-icon,.site-footer .footer-mail-icon{width:1.35em;height:1.35em;flex:none;display:inline-flex;align-items:center;}
+.site-footer .footer-wa-icon{color:#25d366;}
+.site-footer .footer-wa-icon svg{width:100%;height:100%;}
+.site-footer .footer-mail-icon{color:#fff;}
+.site-footer .footer-contact-block{border-inline-start:1px solid #a7c5ff55;padding-inline-start:16px;}
+.site-footer .developer-credit{border-inline-start:1px solid #a7c5ff55;padding-inline-start:16px;}
+.site-footer::before{inset:0 -12% -35%!important;filter:blur(5px)!important;background:radial-gradient(ellipse 65% 55% at 24% 125%,transparent 65%,#a65bffbb 75%,#d6b5ff 77%,transparent 85%),radial-gradient(ellipse 65% 60% at 82% 130%,transparent 65%,#168bffbb 75%,#8acaff 77%,transparent 85%)!important;}
+.home-main .catalog-header .catalog-search{border:1px solid transparent!important;background:linear-gradient(110deg,#10274d,#12152f 55%,#421d58) padding-box,linear-gradient(100deg,#28c8ff,#687cff,#ef87ff) border-box!important;box-shadow:0 0 12px #399dff66,inset 0 0 9px #a7a4ff44!important;}
+.card.service-card.neon-subscription{border-color:color-mix(in srgb,var(--brand) 65%,#e3eaff)!important;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled){box-shadow:inset 0 0 8px color-mix(in srgb,var(--brand) 70%,white),0 0 9px color-mix(in srgb,var(--brand) 55%,transparent)!important;}
+@media(max-width:600px){.site-footer .footer-contact-block,.site-footer .developer-credit{border-inline-start:0;padding-inline-start:0;}}
