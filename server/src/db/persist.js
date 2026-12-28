@@ -12,6 +12,7 @@ import {
 } from "./connection.js";
 import { DEFAULT_SERVICES } from "../config/defaultServices.js";
 import { DEFAULT_SETTINGS } from "../config/defaults.js";
+import { normalizeCardTheme, normalizeFooterTheme } from "../../../shared/themeCustomization.js";
 import { isFactorySeedAllowed } from "../config/factorySeed.js";
 import {
   getOffHostBackupStatus,
@@ -328,6 +329,8 @@ function settingsSignature(settings) {
     ownersEn: value.ownersEn,
     ownersAr: value.ownersAr,
     socialLinks: value.socialLinks,
+    cardTheme: normalizeCardTheme(value.cardTheme),
+    footerTheme: normalizeFooterTheme(value.footerTheme),
   });
 }
 
@@ -353,6 +356,7 @@ function serviceSignature(service) {
     String(service.descriptionEn || ""),
     String(service.descriptionAr || ""),
     outOfStock,
+    service.popular ? 1 : 0,
     String(service.offerType || "none"),
     String(service.offerExpiresAt || ""),
   ].join("|");

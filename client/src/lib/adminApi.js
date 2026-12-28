@@ -262,6 +262,7 @@ export async function adminCreateService(token, payload, imageFile) {
   if (payload.outOfStock !== undefined) {
     formData.append("outOfStock", String(Boolean(payload.outOfStock)));
   }
+  if (payload.popular !== undefined) formData.append("popular", String(Boolean(payload.popular)));
   if (payload.offerType !== undefined) {
     formData.append("offerType", payload.offerType || "none");
   }
@@ -298,6 +299,7 @@ export async function adminSaveService(token, id, payload, imageFile) {
     if (payload.outOfStock !== undefined) {
       formData.append("outOfStock", String(Boolean(payload.outOfStock)));
     }
+    if (payload.popular !== undefined) formData.append("popular", String(Boolean(payload.popular)));
     if (payload.offerType !== undefined) {
       formData.append("offerType", payload.offerType || "none");
     }

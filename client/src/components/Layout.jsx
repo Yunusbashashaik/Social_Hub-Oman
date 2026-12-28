@@ -11,6 +11,8 @@ import { cachedPublicServices } from "../lib/adminApi.js";
 import { filterPublicServices } from "@shared/offers.js";
 import { useSettings } from "../context/SettingsContext.jsx";
 import AdminPanel from "./AdminPanel.jsx";
+import FooterAtmosphere from "./FooterAtmosphere.jsx";
+import { footerAppearance } from "../lib/themeAppearance.js";
 import ComplaintForm from "./ComplaintForm.jsx";
 import CartPopup from "./CartPopup.jsx";
 import GlassModal from "./GlassModal.jsx";
@@ -408,7 +410,8 @@ export default function Layout({ lang, setLang, t }) {
 
       <Outlet />
 
-      <footer className="site-footer">
+      <footer className="site-footer" {...footerAppearance(settings.footerTheme)}>
+        <FooterAtmosphere value={settings.footerTheme} />
         <div className="container footer-grid footer-grid--compact">
           <div className="footer-brand-block">
             <strong className="footer-brand">

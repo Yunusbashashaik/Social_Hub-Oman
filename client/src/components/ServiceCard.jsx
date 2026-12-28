@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import "./subscription-glass.css";
+import "./theme-customization.css";
+import { useSettings } from "../context/SettingsContext.jsx";
+import { normalizeCardTheme } from "@shared/themeCustomization.js";
+import { cardAppearance } from "../lib/themeAppearance.js";
 import ServiceIcon from "./ServiceIcon.jsx";
 import OfferBadge from "./OfferBadge.jsx";
 import { isOutOfStock } from "../data/catalog.js";
@@ -25,7 +29,10 @@ function CardAtmosphere({ service }) {
   </svg>;
 }
 
-export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay = 0 }) {
+export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay = 0, themeOverride, preview = false }) {
+  const { settings } = useSettings();
+  const theme = normalizeCardTheme(themeOverride ?? settings.cardTheme);
+  const { style: themeStyle, ...themeAttributes } = cardAppearance(theme);
   const [now, setNow] = useState(() => Date.now());
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =
@@ -49,28 +56,33 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
   }, [service.id, service.offerExpiresAt]);
 
   if (isExpiredOffer(service, now)) return null;
+  const stacked = service.popular || theme.layout === "horizontal";
+  const statusBadge = offer ? (
+    <OfferBadge service={service} t={t} lang={lang} inline={Boolean(stacked)} />
+  ) : oos ? (
+    <span className={`service-oos-badge${stacked ? " service-oos-badge--inline" : ""}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 5v6.59l4.2 4.2-1.41 1.41L11 14.41V7z" />
+      </svg>
+      {t.outOfStock}
+    </span>
+  ) : null;
 
   return (
     <article
       className={`card service-card neon-subscription${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
-      id={service.id}
-      data-reveal="up"
-      style={{ "--reveal-delay": `${revealDelay}ms`, "--brand": service.accent || "#168bff" }}
+      id={preview ? undefined : service.id}
+      data-reveal={preview ? undefined : "up"}
+      {...themeAttributes}
+      style={{ ...themeStyle, "--reveal-delay": `${revealDelay}ms`, "--brand": service.accent || "#168bff" }}
     >
       <CardAtmosphere service={service} />
-      {offer ? (
-        <OfferBadge service={service} t={t} lang={lang} />
-      ) : oos ? (
-        <span className="service-oos-badge">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              fill="currentColor"
-              d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 5v6.59l4.2 4.2-1.41 1.41L11 14.41V7z"
-            />
-          </svg>
-          {t.outOfStock}
-        </span>
-      ) : null}
+      {stacked && (service.popular || statusBadge) ? (
+        <div className="service-badge-stack">
+          {service.popular && <span className="service-popular-badge">🔥 {t.popularBadge}</span>}
+          {statusBadge}
+        </div>
+      ) : statusBadge}
       <ServiceIcon service={service} />
       <h3 className="service-card-name">{name}</h3>
       <p className="service-card-type">{type}</p>

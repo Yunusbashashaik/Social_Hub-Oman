@@ -54,3 +54,12 @@ For PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED, leave the injected connection credentials 
 - If the managed endpoint requires a non-TLS client connection, obtain its MySQL caching_sha2_password RSA public key from GoDaddy over a trusted channel and set DB_SERVER_PUBLIC_KEY to that PEM. This protects the password exchange only. Keep DB_SSL_CA unset and DB_SSL unset for this mode. Update the key when the host rotates it.
 - PEM values can use real line breaks or literal backslash-n sequences. Never paste a private key. Choose a single authentication mode. Do not enable unverified key retrieval or disable certificate validation.
 - Verify Preview health and all catalog rows before applying the same connection option to Publish. Do not sync setup-only flags. No import or schema change is needed.
+
+
+## Admin appearance and service badges
+
+After the next Oman Preview update, Admin → Theme Customization provides eight card themes and eight footer themes. Each can be previewed, saved, or reset independently; Reset All restores both original designs. Card layout, custom width/height, brightness, animation, blur, glow, transparency and button controls are all part of the saved card settings. Custom sizes are responsive: width is limited by available space and height is a minimum to keep long bilingual text, badges and buttons readable.
+
+The existing Edit Services form contains the Popular flag and New Year Offer alongside the previous offer types. New Year uses the same required expiry and public-catalog behavior as Eid and Special offers. The existing image and price fields remain unchanged. The startup schema upgrade adds only the `services.popular` flag with default zero if absent. Theme preferences use the existing `settings` table (keys `cardTheme` and `footerTheme`); no new App Secrets, tables, catalog import, or database reset is required for this release. Defaults preserve the existing card and footer designs.
+
+GoDaddy Preview and Published can share the same hosted database. Before saving test offers or price changes, export a backup and confirm whether the environments share a database. Use a temporary test service or restore the original choices after testing, and never publish until satisfied with Preview. No production data is changed by a source commit alone.

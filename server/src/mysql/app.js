@@ -112,7 +112,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.get('/api/admin/me', (_req, res) => res.json({ ok: true, role: 'admin' }));
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
   const publicServices = async () => {
-    const [rows] = await pool.query('SELECT id, icon, accent, type_en, type_ar, name_en, name_ar, description_en, description_ar, image_url, sort_order, price_month, price_year, out_of_stock, offer_type, offer_expires_at, image_blob IS NOT NULL AS has_blob FROM services ORDER BY sort_order, name_en');
+    const [rows] = await pool.query('SELECT id, icon, accent, type_en, type_ar, name_en, name_ar, description_en, description_ar, image_url, sort_order, price_month, price_year, out_of_stock, popular, offer_type, offer_expires_at, image_blob IS NOT NULL AS has_blob FROM services ORDER BY sort_order, name_en');
     return rows.map(row => ({
       ...serviceFromRow(row),
       hasCustomImage: Boolean(row.image_url || row.has_blob),

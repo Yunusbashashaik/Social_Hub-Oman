@@ -1,3 +1,4 @@
+import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
 import { isSeasonalSettings, normalizeSeasonalSettings } from "../../../shared/seasonal.js";
 import { getDb } from "../db/connection.js";
 import { persistAdminState } from "../db/persist.js";
@@ -35,6 +36,8 @@ export function setSetting(key, value) {
 export function getAllSettings() {
   return {
     seasonal: normalizeSeasonalSettings(getSetting("seasonal")),
+    cardTheme: normalizeThemeSettings("cardTheme", getSetting("cardTheme")),
+    footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -49,6 +52,12 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}) {
+  for (const key of ["cardTheme", "footerTheme"]) {
+    if (patch[key] !== undefined && !isThemeSettings(key, patch[key])) throw new Error("Invalid " + key + " settings");
+  }
+  for (const key of ["cardTheme", "footerTheme"]) {
+    if (patch[key] !== undefined) setSetting(key, normalizeThemeSettings(key, patch[key], getSetting(key)));
+  }
   if (patch.seasonal !== undefined) {
     if (!isSeasonalSettings(patch.seasonal)) throw new Error("Invalid seasonal settings");
     setSetting("seasonal", normalizeSeasonalSettings(patch.seasonal));
@@ -107,6 +116,7 @@ export function countSettings() {
 export function replaceAllSettings(settings) {
   if (!settings || typeof settings !== "object") return getAllSettings();
   const next = { ...DEFAULT_SETTINGS, ...settings };
+  for (const key of ["cardTheme", "footerTheme"]) next[key] = normalizeThemeSettings(key, settings[key], getSetting(key));
   for (const [key, value] of Object.entries(next)) {
     setSetting(key, value);
   }

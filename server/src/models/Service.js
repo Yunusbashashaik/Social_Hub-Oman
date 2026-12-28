@@ -1,3 +1,4 @@
+import { normalizePopular } from "../../../shared/themeCustomization.js";
 import { getDb, SERVICE_UPLOADS_DIR } from "../db/connection.js";
 import { persistAdminState } from "../db/persist.js";
 import fs from "fs";
@@ -32,6 +33,7 @@ function rowToService(row, inlineImage = true) {
       : (row.image_blob ? `/api/services/${encodeURIComponent(row.id)}/image` : null),
     hasCustomImage: Boolean(row.image_url || row.image_blob),
     outOfStock,
+    popular: Boolean(row.popular),
     offerType,
     offerExpiresAt: offerType === OFFER_TYPES.NONE ? null : row.offer_expires_at || null,
     sortOrder: row.sort_order,
@@ -170,12 +172,12 @@ export function insertService(data, options = {}) {
     `INSERT INTO services (
       id, icon, accent, type_en, type_ar, name_en, name_ar,
       description_en, description_ar, price_month, price_year,
-      image_url, image_blob, out_of_stock, offer_type, offer_expires_at,
+      image_url, image_blob, out_of_stock, popular, offer_type, offer_expires_at,
       sort_order, updated_at
     ) VALUES (
       @id, @icon, @accent, @typeEn, @typeAr, @nameEn, @nameAr,
       @descriptionEn, @descriptionAr, @priceMonth, @priceYear,
-      @imageUrl, @imageBlob, @outOfStock, @offerType, @offerExpiresAt,
+      @imageUrl, @imageBlob, @outOfStock, @popular, @offerType, @offerExpiresAt,
       @sortOrder, datetime('now')
     )`,
   ).run({
@@ -193,6 +195,7 @@ export function insertService(data, options = {}) {
     imageUrl,
     imageBlob: data.imageBlob || null,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(data.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
     sortOrder: data.sortOrder ?? minOrder,
@@ -249,6 +252,7 @@ export function updateService(id, patch, options = {}) {
     priceMonth: outOfStock ? 0 : nextPrices.month,
     priceYear: outOfStock ? 0 : nextPrices.year,
     outOfStock: outOfStock ? 1 : 0,
+    popular: normalizePopular(patch.popular, current.popular) ? 1 : 0,
     offerType: offer.offerType,
     offerExpiresAt: offer.offerExpiresAt,
   };
@@ -269,6 +273,7 @@ export function updateService(id, patch, options = {}) {
         price_month = @priceMonth,
         price_year = @priceYear,
         out_of_stock = @outOfStock,
+        popular = @popular,
         offer_type = @offerType,
         offer_expires_at = @offerExpiresAt,
         updated_at = datetime('now')

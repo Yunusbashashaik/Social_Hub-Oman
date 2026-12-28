@@ -131,6 +131,7 @@ export function createAdminService(req, res) {
       descriptionAr: String(body.descriptionAr || "").trim(),
       prices,
       outOfStock: parseOutOfStock(body),
+      popular: body.popular,
       ...parseOfferFields(body, { required: true }),
       imageUrl,
       imageBlob: uploaded.imageBlob,
@@ -161,6 +162,7 @@ export function updateAdminService(req, res) {
       typeAr: body.typeAr,
       prices: parseBodyPrices(body),
       outOfStock: parseOutOfStock(body),
+      popular: body.popular,
       ...parseOfferFields(body),
     };
 
