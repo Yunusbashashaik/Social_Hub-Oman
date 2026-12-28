@@ -14,3 +14,25 @@
 .subscription-plan-glass .price-toggle button {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff08;color:#fff}
 .subscription-plan-glass .price-toggle button.active {border:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 23%,#11172b);box-shadow:0 0 12px color-mix(in srgb,var(--brand) 45%,transparent)}
 .subscription-plan-glass .plan-price {color:#fff;font-weight:800}
+
+/* Luminous curved glass, isolated from the legacy card and price-toggle rules. */
+.card.service-card.neon-subscription {position:relative;isolation:isolate;overflow:hidden;--neon:color-mix(in srgb,var(--brand) 70%,#91aaff);background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--neon) 40%,transparent),transparent 48%),radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--neon) 60%,transparent),transparent 45%),linear-gradient(155deg,#171c37,#080e20 55%,#10142a)!important;border:1.5px solid var(--neon)!important;border-radius:18px!important;box-shadow:inset 0 0 16px color-mix(in srgb,var(--neon) 40%,transparent),0 0 12px color-mix(in srgb,var(--neon) 24%,transparent)!important}
+.neon-subscription::before {content:"";position:absolute;z-index:-1;pointer-events:none;width:145%;height:48%;top:-12%;left:-20%;border-radius:0 0 65% 45%;transform:rotate(-24deg);background:linear-gradient(0deg,color-mix(in srgb,var(--neon) 55%,transparent),transparent 32%);border-bottom:2px solid color-mix(in srgb,var(--neon) 80%,white);box-shadow:0 8px 18px color-mix(in srgb,var(--neon) 35%,transparent)}
+.neon-subscription .service-icon {width:clamp(48px,7vw,82px)!important;height:clamp(48px,7vw,82px)!important}
+.neon-subscription .neon-price {display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;margin-top:auto!important;padding:10px 0!important;border:0!important}
+.neon-subscription .service-price-start {display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important}
+.neon-subscription .service-price-meta {display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;order:2;font-size:.72rem!important}
+.neon-subscription .price-tag {white-space:nowrap!important;font-size:clamp(.85rem,1.5vw,1.1rem)!important;font-weight:800!important}
+.neon-subscription .service-price-label {white-space:nowrap!important;font-size:.72rem!important}
+.neon-subscription .btn-view-plans {background:linear-gradient(180deg,color-mix(in srgb,var(--neon) 45%,#20234b),color-mix(in srgb,var(--neon) 65%,#12152e))!important;border:1.5px solid color-mix(in srgb,var(--neon) 65%,white)!important;box-shadow:inset 0 0 12px var(--neon),0 0 9px var(--neon)!important;font-weight:700!important}
+.neon-subscription .btn-view-plans:disabled {background:#283044!important;box-shadow:none!important;border-color:#65718b!important}
+.glass-modal.subscription-plan-glass {width:min(94vw,560px)!important;max-width:560px!important;max-height:90dvh!important;border:1.5px solid #a27bfa!important;box-shadow:inset 0 0 30px #7742a644,0 0 24px #6748a655!important;background:radial-gradient(ellipse at top right,#52204b,transparent 55%),linear-gradient(145deg,#171c38,#090e21 65%,#30204c)!important}
+.subscription-plan-glass .view-plans-desc {max-height:190px!important;overflow:auto!important;padding:12px!important;line-height:1.5!important;border:1px solid #ffffff25!important;border-radius:12px!important}
+.subscription-plan-glass .neon-plan-options {display:grid;gap:12px;margin:8px 0 18px}
+.subscription-plan-glass .neon-plan-options button {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px;padding:16px 12px!important;min-height:60px;border:1px solid #646383!important;border-radius:14px!important;background:#15182e!important;color:#fff!important;font:inherit;cursor:pointer;text-align:start}
+.subscription-plan-glass .neon-plan-options button.active {border:2px solid #a894ff!important;background:linear-gradient(110deg,#342566,#49204d)!important;box-shadow:0 0 12px #aa65ff88!important}
+.neon-plan-label {display:flex;align-items:center;gap:10px;font-weight:700;color:#fff!important}
+.neon-plan-label i {width:18px;height:18px;border:2px solid #a3a3c2;border-radius:50%;flex:none}
+.active .neon-plan-label i {border:5px solid #b18aff;background:white;box-shadow:0 0 8px #b18aff}
+.subscription-plan-glass .neon-plan-options .plan-price {color:#fff!important;font-weight:800!important;white-space:nowrap}
+.subscription-plan-glass .btn-add-cart {background:linear-gradient(100deg,#008bea,#6338e7,#d82b9e)!important;min-height:48px;font-weight:800!important;border:1px solid #b2a0ff!important;box-shadow:0 0 14px #8454ec88!important}
