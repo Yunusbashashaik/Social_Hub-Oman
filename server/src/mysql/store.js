@@ -1,3 +1,4 @@
+import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import fs from 'node:fs/promises';
 import { connect, isIP } from 'node:net';
 import mysql from 'mysql2/promise';
@@ -154,12 +155,14 @@ export async function getSettings(db) {
     try { settings[row.key] = JSON.parse(row.value); } catch { settings[row.key] = row.value; }
   }
   settings.seasonal = normalizeSeasonalSettings(settings.seasonal);
+  settings.buttonHover = normalizeButtonHover(settings.buttonHover);
   for (const key of ['cardTheme', 'footerTheme']) settings[key] = normalizeThemeSettings(key, settings[key]);
   return settings;
 }
 export function validateSettings(input) {
   const out = {};
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (input[key] !== undefined) out[key] = input[key];
+  if (out.buttonHover !== undefined && !isButtonHover(out.buttonHover)) bad("Invalid button hover effect.");
   if (out.seasonal !== undefined) {
     if (!isSeasonalSettings(out.seasonal)) bad('Invalid seasonal settings: choose a season, animation ON/OFF, speed, size and density.');
     out.seasonal = normalizeSeasonalSettings(out.seasonal);

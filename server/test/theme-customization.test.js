@@ -6,6 +6,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
   isThemeSettings, normalizeThemeSettings, isOriginalTheme, normalizePopular } from '../../shared/themeCustomization.js';
+import { BUTTON_HOVER_EFFECTS, DEFAULT_BUTTON_HOVER, normalizeButtonHover } from '../../shared/buttonHover.js';
 import { isActiveOffer, isExpiredOffer, normalizeOfferType } from '../../shared/offers.js';
 import { createSchema, getSettings, validateSettings, validateService, serviceFromRow } from '../src/mysql/store.js';
 import { createApp } from '../src/mysql/app.js';
@@ -23,6 +24,14 @@ test('eight independent themes preserve original default and validate all values
   for (const footerTheme of [{primary:'#abc'},{density:'max'},{speed:'turbo'},{glow:-1},{developer:1},{unknown:true}]) {
     assert.throws(()=>validateSettings({footerTheme}),/Invalid footerTheme/);
   }
+});
+
+test('all five independent hover choices validate and old settings stay unchanged', () => {
+  assert.equal(BUTTON_HOVER_EFFECTS.length,5);
+  assert.equal(normalizeButtonHover(undefined),DEFAULT_BUTTON_HOVER);
+  assert.equal(normalizeButtonHover('invalid'),DEFAULT_BUTTON_HOVER);
+  for(const item of BUTTON_HOVER_EFFECTS)assert.equal(validateSettings({buttonHover:item.id}).buttonHover,item.id);
+  for(const buttonHover of ['invalid',{},true,null,'<script>'])assert.throws(()=>validateSettings({buttonHover}),/Invalid button hover/);
 });
 
 test('Popular and New Year offer are independent, old rows default to false, expiry follows existing offers', () => {
@@ -70,11 +79,15 @@ test('API saves theme settings independently, protects authentication, and prese
     const cardTheme={...DEFAULT_CARD_THEME,theme:'gold',layout:'horizontal',sizeMode:'custom',width:310,height:220};
     const footerTheme={...DEFAULT_FOOTER_THEME,theme:'aurora',primary:'#25e9b0',secondary:'#7959ff',speed:'fast'};
     await request(app).put('/api/admin/settings').send({cardTheme}).expect(401);
+    await request(app).put('/api/admin/settings').send({buttonHover:'liquid'}).expect(401);
+    assert.equal((await getSettings(pool)).buttonHover,'existing');
     assert.equal(rows.has('cardTheme'),false);
     const token=(await request(app).post('/api/admin/login').send({username:'testadmin',password:'test-only-password-123'}).expect(200)).body.token;
     const auth={Authorization:`Bearer ${token}`};
     await request(app).put('/api/admin/settings').set(auth).send({cardTheme}).expect(200);
     await request(app).put('/api/admin/settings').set(auth).send({footerTheme}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({buttonHover:'liquid'}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({buttonHover:'incorrect'}).expect(400);
     await request(app).put('/api/admin/settings').set(auth).send({cardTheme:{width:999},footerTheme:{theme:'gold'}}).expect(400);
     assert.deepEqual((await getSettings(pool)).cardTheme,cardTheme);
     assert.deepEqual((await getSettings(pool)).footerTheme,footerTheme);
@@ -84,6 +97,7 @@ test('API saves theme settings independently, protects authentication, and prese
     app.locals.cleanup();app=await createApp(pool,dir);
     const result=(await request(app).get('/api/settings').expect(200)).body.settings;
     assert.deepEqual(result.cardTheme,DEFAULT_CARD_THEME);assert.deepEqual(result.footerTheme,footerTheme);
+    assert.equal(result.buttonHover,'liquid');
     assert.equal(result.complaintEmail,'original@example.com');assert.equal(result.seasonal.season,'autumn');
   }finally {app?.locals.cleanup();await fs.rm(dir,{recursive:true,force:true});}
 });

@@ -1,3 +1,4 @@
+import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
 import { isSeasonalSettings, normalizeSeasonalSettings } from "../../../shared/seasonal.js";
 import { getDb } from "../db/connection.js";
@@ -38,6 +39,7 @@ export function getAllSettings() {
     seasonal: normalizeSeasonalSettings(getSetting("seasonal")),
     cardTheme: normalizeThemeSettings("cardTheme", getSetting("cardTheme")),
     footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
+    buttonHover: normalizeButtonHover(getSetting("buttonHover")),
     complaintEmail: getSetting("complaintEmail", DEFAULT_SETTINGS.complaintEmail),
     whatsappNumbers: getSetting(
       "whatsappNumbers",
@@ -52,6 +54,7 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}) {
+  if (patch.buttonHover !== undefined && !isButtonHover(patch.buttonHover)) throw new Error("Invalid button hover effect");
   for (const key of ["cardTheme", "footerTheme"]) {
     if (patch[key] !== undefined && !isThemeSettings(key, patch[key])) throw new Error("Invalid " + key + " settings");
   }
@@ -104,6 +107,7 @@ export function updateSettings(patch = {}) {
     setSetting("socialLinks", next);
   }
 
+  if (patch.buttonHover !== undefined) setSetting("buttonHover", patch.buttonHover);
   const saved = getAllSettings();
   persistAdminState();
   return saved;
@@ -117,6 +121,7 @@ export function replaceAllSettings(settings) {
   if (!settings || typeof settings !== "object") return getAllSettings();
   const next = { ...DEFAULT_SETTINGS, ...settings };
   for (const key of ["cardTheme", "footerTheme"]) next[key] = normalizeThemeSettings(key, settings[key], getSetting(key));
+  next.buttonHover = normalizeButtonHover(settings.buttonHover ?? getSetting("buttonHover"));
   for (const [key, value] of Object.entries(next)) {
     setSetting(key, value);
   }

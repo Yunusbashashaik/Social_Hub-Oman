@@ -21,6 +21,10 @@ import OwnerBlock from "./OwnerBlock.jsx";
 import SocialLinks from "./SocialLinks.jsx";
 import { useCart } from "../cart/CartContext.jsx";
 import useScrollMotion from "../hooks/useScrollMotion.js";
+import WebsiteEntrance from "./WebsiteEntrance.jsx";
+
+const smoothBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+const normalNavigation = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 function formatWhatsAppDisplay(num) {
   const digits = String(num || "").replace(/\D/g, "");
@@ -34,6 +38,9 @@ export default function Layout({ lang, setLang, t }) {
   const isHome = location.pathname === "/" || location.pathname === "";
   const [modal, setModal] = useState(null);
   const [activeSection, setActiveSection] = useState(null);
+  const [entrance, setEntrance] = useState(() => isHome && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [brandCycle, setBrandCycle] = useState(0);
+  const finishEntrance = useCallback(() => { setEntrance(false); setBrandCycle(v => v + 1); }, []);
   const [adminOpen, setAdminOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
@@ -140,18 +147,34 @@ export default function Layout({ lang, setLang, t }) {
     setSubsOpen(false);
     if (isHome) {
       if (window.location.hash) {
-        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+        navigate("/", { replace: true });
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: smoothBehavior() });
       return;
     }
     navigate("/");
   }, [isHome, navigate]);
 
-  const reloadHome = useCallback((event) => {
+  const handleHomeLink = useCallback(event => {
+    if (!normalNavigation(event)) return;
     event.preventDefault();
-    window.location.assign("/");
-  }, []);
+    goHome();
+  }, [goHome]);
+
+  // On the homepage the logo plays the approved glass reflection in place.
+  // From other pages (or in a new tab) it is still a real homepage link.
+  const handleLogo = useCallback(event => {
+    if (!normalNavigation(event)) return;
+    if (isHome) event.preventDefault();
+    setBrandCycle(v => v + 1);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    shellRef.current?.querySelectorAll(".header-actions .header-icon-btn, .header-actions .lang-menu-toggle, .header-actions .nav-toggle")
+      .forEach((el, index) => {
+        if (!el.animate) return;
+        el.animate([{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],
+          {duration:380,delay:index*65,easing:"ease-in-out"});
+      });
+  }, [isHome]);
 
   const openServices = useCallback(() => {
     setActiveSection("subscriptions");
@@ -159,7 +182,7 @@ export default function Layout({ lang, setLang, t }) {
     setMenuOpen(false);
     setModal(null);
     if (isHome) {
-      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("services")?.scrollIntoView({ behavior: smoothBehavior() });
     } else {
       sessionStorage.setItem("gs_scroll_services", "1");
       navigate("/#services");
@@ -183,7 +206,7 @@ export default function Layout({ lang, setLang, t }) {
     }
     sessionStorage.removeItem("gs_scroll_services");
     requestAnimationFrame(() => {
-      document.getElementById("services")?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("services")?.scrollIntoView({ behavior: smoothBehavior() });
     });
   }, [location.hash, location.pathname, location.search, isHome]);
 
@@ -196,19 +219,21 @@ export default function Layout({ lang, setLang, t }) {
   }, [openModal]);
 
   return (
-    <div className="app-shell" ref={shellRef}>
+    <>
+    <WebsiteEntrance active={entrance} onFinish={finishEntrance} lang={lang}/>
+    <div className={`app-shell${isHome ? " home-shell" : ""}`} ref={shellRef} data-entrance={entrance ? "true" : undefined} inert={entrance ? true : undefined}>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="logo" aria-label="Social Hub" onClick={reloadHome}>
-            <Logo showTagline />
+          <Link to="/" className="logo" aria-label="Social Hub" onClick={handleLogo}>
+            <Logo key={brandCycle} showTagline />
           </Link>
 
           <nav className={`site-nav${menuOpen ? " open" : ""}`} aria-label="Primary">
             <ul className="nav-links">
               <li>
-                <button type="button" className="nav-link-btn" data-active={activeNav === "home"} onClick={goHome}>
+                <Link to="/" className="nav-link-btn" data-active={activeNav === "home"} onClick={handleHomeLink}>
                   {t.navHome}
-                </button>
+                </Link>
               </li>
               <li className={`nav-dropdown${subsOpen ? " open" : ""}`} ref={subsRef}>
                 <button
@@ -526,5 +551,6 @@ export default function Layout({ lang, setLang, t }) {
 
       <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />
     </div>
+    </>
   );
 }
