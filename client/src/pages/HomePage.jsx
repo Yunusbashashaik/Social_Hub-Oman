@@ -194,7 +194,7 @@ export default function HomePage({ lang, t }) {
 
       <section className="catalog-band" id="services">
         <div className="container catalog">
-          <div className="catalog-header" data-reveal="up">
+          <div className="catalog-header">
             <h2>
               <span className="catalog-bar" aria-hidden="true" />
               {t.catalogTitle}

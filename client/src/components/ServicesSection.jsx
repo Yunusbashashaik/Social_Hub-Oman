@@ -15,14 +15,14 @@ export default function ServicesSection({
       data-count={services.length}
       {...cardGridAppearance(settings.cardTheme)}
     >
-      {services.map((service, index) => (
+      {/* The catalog is visible immediately, whether or not a card is in the viewport. */}
+      {services.map((service) => (
         <ServiceCard
           key={service.id}
           service={service}
           lang={lang}
           t={t}
           onViewPlans={onViewPlans}
-          revealDelay={Math.min(index, 14) * 55}
         />
       ))}
     </div>

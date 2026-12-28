@@ -29,7 +29,7 @@ function CardAtmosphere({ service }) {
   </svg>;
 }
 
-export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay = 0, themeOverride, preview = false }) {
+export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, preview = false }) {
   const { settings } = useSettings();
   const theme = normalizeCardTheme(themeOverride ?? settings.cardTheme);
   const { style: themeStyle, ...themeAttributes } = cardAppearance(theme);
@@ -72,9 +72,8 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
     <article
       className={`card service-card neon-subscription${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
       id={preview ? undefined : service.id}
-      data-reveal={preview ? undefined : "up"}
       {...themeAttributes}
-      style={{ ...themeStyle, "--reveal-delay": `${revealDelay}ms`, "--brand": service.accent || "#168bff" }}
+      style={{ ...themeStyle, "--brand": service.accent || "#168bff" }}
     >
       <CardAtmosphere service={service} />
       {stacked && (service.popular || statusBadge) ? (
@@ -83,7 +82,7 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
           {statusBadge}
         </div>
       ) : statusBadge}
-      <ServiceIcon service={service} />
+      <ServiceIcon service={service} eager={!preview} />
       <h3 className="service-card-name">{name}</h3>
       <p className="service-card-type">{type}</p>
 
