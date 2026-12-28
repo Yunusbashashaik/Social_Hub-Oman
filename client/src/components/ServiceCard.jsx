@@ -32,7 +32,7 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
 
   return (
     <article
-      className={`card service-card${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
+      className={`card service-card neon-subscription${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
       id={service.id}
       data-reveal="up"
       style={{ "--reveal-delay": `${revealDelay}ms`, "--brand": service.accent || "#168bff" }}
@@ -54,7 +54,7 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
       <h3 className="service-card-name">{name}</h3>
       <p className="service-card-type">{type}</p>
 
-      <div className="service-price-row">
+      <div className="service-price-row neon-price">
         <div className="service-price-meta">
           <svg className="service-cal-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -65,9 +65,9 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
           <span>{service.prices.month <= service.prices.year ? t.month : t.year}</span>
         </div>
         <div className="service-price-start">
-          <span className="service-price-label">{t.startingFrom}</span>
+          <span className="service-price-label">{oos ? "" : t.startingFrom}</span>
           <strong className="price-tag">
-            {oos ? t.outOfStock : `${startingPrice} ${currency}`}
+            {oos ? "—" : `${startingPrice} ${currency}`}
           </strong>
         </div>
       </div>
@@ -78,7 +78,7 @@ export default function ServiceCard({ service, lang, t, onViewPlans, revealDelay
         disabled={oos}
         onClick={() => onViewPlans?.(service)}
       >
-        {oos ? t.outOfStock : t.viewPlans}
+        {oos ? t.outOfStock : `${t.viewPlans} →`}
       </button>
     </article>
   );
