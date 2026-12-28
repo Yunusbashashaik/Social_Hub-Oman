@@ -33,6 +33,7 @@ export default function Layout({ lang, setLang, t }) {
   const { settings } = useSettings();
   const isHome = location.pathname === "/" || location.pathname === "";
   const [modal, setModal] = useState(null);
+  const [activeSection, setActiveSection] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [subsOpen, setSubsOpen] = useState(false);
@@ -45,6 +46,7 @@ export default function Layout({ lang, setLang, t }) {
   const langRef = useRef(null);
   const shellRef = useRef(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const activeNav = modal || (!isHome ? "complaint" : location.hash ? "subscriptions" : activeSection);
   useScrollMotion(shellRef);
   const { totalItems } = useCart();
 
@@ -132,6 +134,7 @@ export default function Layout({ lang, setLang, t }) {
   }, [lang]);
 
   const goHome = useCallback(() => {
+    setActiveSection("home");
     setModal(null);
     setMenuOpen(false);
     setSubsOpen(false);
@@ -151,6 +154,7 @@ export default function Layout({ lang, setLang, t }) {
   }, []);
 
   const openServices = useCallback(() => {
+    setActiveSection("subscriptions");
     setSubsOpen(false);
     setMenuOpen(false);
     setModal(null);
@@ -202,7 +206,7 @@ export default function Layout({ lang, setLang, t }) {
           <nav className={`site-nav${menuOpen ? " open" : ""}`} aria-label="Primary">
             <ul className="nav-links">
               <li>
-                <button type="button" className="nav-link-btn" onClick={goHome}>
+                <button type="button" className="nav-link-btn" data-active={activeNav === "home"} onClick={goHome}>
                   {t.navHome}
                 </button>
               </li>
@@ -210,6 +214,7 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "subscriptions" || subsOpen}
                   aria-expanded={subsOpen}
                   aria-haspopup="true"
                   onClick={() => setSubsOpen((v) => !v)}
@@ -230,6 +235,7 @@ export default function Layout({ lang, setLang, t }) {
                           href={`/#${service.id}`}
                           onClick={(e) => {
                             e.preventDefault();
+                            setActiveSection("subscriptions");
                             setSubsOpen(false);
                             setMenuOpen(false);
                             navigate(`/#${service.id}`);
@@ -255,6 +261,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "how"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "how"}
                   onClick={() => openModal("how")}
                 >
                   {t.navHowItWorks}
@@ -264,6 +273,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "about"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "about"}
                   onClick={() => openModal("about")}
                 >
                   {t.aboutTitle}
@@ -273,6 +285,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "contact"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "contact"}
                   onClick={() => openModal("contact")}
                 >
                   {t.navContact}
@@ -282,6 +297,9 @@ export default function Layout({ lang, setLang, t }) {
                 <button
                   type="button"
                   className="nav-link-btn"
+                  data-active={activeNav === "complaint"}
+                  aria-haspopup="dialog"
+                  aria-expanded={modal === "complaint"}
                   onClick={() => openModal("complaint")}
                 >
                   {t.navComplaint}
@@ -380,6 +398,8 @@ export default function Layout({ lang, setLang, t }) {
               className="header-icon-btn header-admin"
               aria-label={t.navAdmin}
               title={t.navAdmin}
+              aria-haspopup="dialog"
+              aria-expanded={adminOpen}
               onClick={() => {
                 setModal(null);
                 setAdminOpen(true);
@@ -420,6 +440,7 @@ export default function Layout({ lang, setLang, t }) {
             <p className="footer-meta-line">
               <span>{t.ownedManagedBy} {ownersText}</span>
             </p>
+            <SocialLinks t={t} />
           </div>
           <div className="footer-contact-block">
               <span className="footer-phones"><span className="footer-wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

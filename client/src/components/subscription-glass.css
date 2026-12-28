@@ -108,7 +108,6 @@
 @media(prefers-reduced-motion:reduce){.card.service-card.neon-subscription::before,.site-footer::before{animation:none!important;}}
 
 /* Approved reference: header controls, contact icons and luminous glass trim. */
-.site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){background:transparent!important;border-color:transparent!important;box-shadow:none!important;}
 .site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle):focus-visible{outline:2px solid #81caff!important;outline-offset:2px;}
 .site-footer .footer-contact-block .footer-email{order:-1;}
 .site-footer .footer-wa-icon,.site-footer .footer-mail-icon{width:1.35em;height:1.35em;flex:none;display:inline-flex;align-items:center;}

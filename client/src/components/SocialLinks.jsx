@@ -54,12 +54,22 @@ const LABEL_KEYS = {
 export default function SocialLinks({ t }) {
   const { settings } = useSettings();
   const links = settings.socialLinks || {};
+  const configured = Object.keys(SOCIAL_ICONS).flatMap((id) => {
+    const href = typeof links[id] === "string" ? links[id].trim() : "";
+    if (!href) return [];
+    try {
+      const url = new URL(href);
+      return url.protocol === "http:" || url.protocol === "https:"
+        ? [{ id, href }] : [];
+    } catch {
+      return [];
+    }
+  });
+  if (!configured.length) return null;
 
   return (
     <div className="social-links" aria-label={t.socialFollow}>
-      {Object.keys(SOCIAL_ICONS).map((id) => {
-        const href = links[id];
-        if (!href) return null;
+      {configured.map(({ id, href }) => {
         return (
           <a
             key={id}

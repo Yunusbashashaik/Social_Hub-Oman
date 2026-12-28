@@ -6,6 +6,7 @@ import "@fontsource/tajawal/arabic-400.css";
 import "@fontsource/tajawal/arabic-500.css";
 import "@fontsource/tajawal/arabic-700.css";
 import "./index.css";
+import "./storefront-glass.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
