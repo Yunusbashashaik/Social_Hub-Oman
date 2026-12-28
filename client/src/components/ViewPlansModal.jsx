@@ -1,3 +1,4 @@
+import "./subscription-glass.css";
 import { useState } from "react";
 import { useCart } from "../cart/CartContext.jsx";
 import { isOutOfStock } from "../data/catalog.js";
@@ -27,7 +28,7 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
       title={name}
       onClose={onClose}
       tone="dark"
-      className="glass-modal--compact subscription-plan-glass"
+      className="subscription-plan-glass"
     >
       <div className="view-plans-modal" style={{ "--brand": service.accent || "#168bff" }}>
         <div className="view-plans-hero">
@@ -44,34 +45,34 @@ export default function ViewPlansModal({ service, lang, t, onClose }) {
 
         <h3 className="choose-plan-title">{lang === "ar" ? "اختر خطتك" : "Choose Your Plan"}</h3>
 
-        <div className="price-toggle" role="group" aria-label={lang === "ar" ? "المدة" : "Duration"}>
+        <div className="neon-plan-options" role="group" aria-label={lang === "ar" ? "المدة" : "Duration"}>
           <button
             type="button"
             className={duration === "month" ? "active" : ""}
             aria-pressed={duration === "month"}
-            disabled={oos}
+            disabled={oos || !(Number(service.prices.month) > 0)}
             onClick={() => setDuration("month")}
           >
-            {t.month}
+            <span className="neon-plan-label"><i aria-hidden="true" />{t.month}</span>
             <span className="plan-price">
-              {oos ? t.outOfStock : `${service.prices.month} ${currency}`}
+              {oos || !(Number(service.prices.month) > 0) ? t.outOfStock : `${service.prices.month} ${currency}`}
             </span>
           </button>
           <button
             type="button"
             className={duration === "year" ? "active" : ""}
             aria-pressed={duration === "year"}
-            disabled={oos}
+            disabled={oos || !(Number(service.prices.year) > 0)}
             onClick={() => setDuration("year")}
           >
-            {t.year}
+            <span className="neon-plan-label"><i aria-hidden="true" />{t.year}</span>
             <span className="plan-price">
-              {oos ? t.outOfStock : `${service.prices.year} ${currency}`}
+              {oos || !(Number(service.prices.year) > 0) ? t.outOfStock : `${service.prices.year} ${currency}`}
             </span>
           </button>
         </div>
 
-        {oos ? (
+        {(oos || !(Number(price) > 0)) ? (
           <button type="button" className="btn btn-primary btn-add-cart" disabled>
             {t.outOfStock}
           </button>
