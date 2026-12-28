@@ -60,3 +60,27 @@
 @keyframes oman-stars-drift {from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(-5px)}}
 .neon-subscription .service-card-name,.neon-subscription .service-card-type,.neon-subscription .neon-price {text-shadow:0 1px 4px #030712,0 0 7px #030712;}
 @media(prefers-reduced-motion:reduce){.card-atmosphere *{animation:none!important}}
+
+/* Option 1: liquid holographic reflections, without changing card geometry. */
+.card.service-card.neon-subscription {--liquid:color-mix(in srgb,var(--brand) 85%,#a5b8ff);background:linear-gradient(145deg,color-mix(in srgb,var(--liquid) 25%,#111426),#080d1c 55%,color-mix(in srgb,var(--liquid) 20%,#101426))!important;border-color:color-mix(in srgb,var(--liquid) 60%,#fff)!important;box-shadow:inset 0 0 15px color-mix(in srgb,var(--liquid) 30%,transparent),0 0 8px color-mix(in srgb,var(--liquid) 24%,transparent)!important;}
+.card.service-card.neon-subscription > svg.card-atmosphere {display:none!important;}
+.card.service-card.neon-subscription::before {inset:-15%!important;width:130%!important;height:130%!important;opacity:.85!important;filter:blur(2px)!important;background:radial-gradient(ellipse 100% 52% at 12% 12%,transparent 57%,color-mix(in srgb,var(--liquid) 25%,transparent) 68%,color-mix(in srgb,var(--liquid) 85%,transparent) 75%,color-mix(in srgb,var(--liquid) 65%,white) 77%,transparent 85%),radial-gradient(ellipse 110% 50% at 94% 90%,transparent 58%,color-mix(in srgb,var(--liquid) 30%,transparent) 66%,color-mix(in srgb,var(--liquid) 75%,transparent) 74%,color-mix(in srgb,var(--liquid) 60%,#c4a5ff) 77%,transparent 85%)!important;animation:oman-liquid-glass 13s ease-in-out infinite alternate;transform:rotate(-12deg)!important;}
+@keyframes oman-liquid-glass {from{translate:-3% -2%;rotate:-8deg}to{translate:3% 2%;rotate:8deg}}
+.card.service-card.neon-subscription:nth-child(3n)::before {animation-delay:-5s;animation-duration:17s;}
+.card.service-card.neon-subscription:nth-child(3n+1)::before {animation-delay:-9s;animation-direction:alternate-reverse;}
+.card.service-card.neon-subscription > :not(.card-atmosphere):not(.service-oos-badge) {z-index:1;}
+.card.service-card.neon-subscription .btn-view-plans:not(:disabled) {border-color:color-mix(in srgb,var(--liquid) 45%,white)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--liquid) 40%,#172039),color-mix(in srgb,var(--liquid) 60%,#101426))!important;}
+.home-main .catalog-header .catalog-search {background:linear-gradient(145deg,#34445d,#111b30 58%,#29354d)!important;border:1px solid #8ca8ce!important;box-shadow:inset 0 1px 9px #b9d7ff33,0 0 12px #338cff26!important;color:#e9f3ff!important;}
+.home-main .catalog-header .catalog-search input {background:transparent!important;color:#f3f7ff!important;}
+.home-main .catalog-header .catalog-search input::placeholder {color:#d2deef!important;opacity:1;}
+.home-main .catalog-header .catalog-search-icon,.home-main .catalog-header .catalog-search-clear {color:#d9edff!important;}
+.home-main .catalog-header .catalog-search:focus-within {outline:2px solid #8acbff;outline-offset:2px;}
+.site-footer {position:relative;isolation:isolate;overflow:hidden;background:#070e1d!important;}
+.site-footer::before,.site-footer::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;}
+.site-footer::before {inset:-30% -15%;background:radial-gradient(ellipse 70% 36% at 20% 100%,transparent 64%,#126dff66 73%,#64baffbb 76%,transparent 82%),radial-gradient(ellipse 65% 38% at 78% 105%,transparent 64%,#7336de77 73%,#bc83ffbb 76%,transparent 82%);animation:oman-footer-rays 12s ease-in-out infinite alternate;}
+.site-footer::after {background:linear-gradient(180deg,#070e1ddd,#070e1d88 70%,#070e1d33);}
+.site-footer .footer-grid {position:relative;z-index:1;}
+.site-footer .footer-brand-block,.site-footer .footer-meta-line,.site-footer .developer-credit {color:#e5edfa!important;text-shadow:0 1px 4px #030711;}
+.site-footer .footer-meta-line a {color:#a9ddff!important;}
+@keyframes oman-footer-rays {from{transform:translateX(-6%) scaleY(.95)}to{transform:translateX(6%) scaleY(1.15)}}
+@media(prefers-reduced-motion:reduce){.card.service-card.neon-subscription::before,.site-footer::before{animation:none!important}}
