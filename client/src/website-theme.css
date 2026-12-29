@@ -23,7 +23,7 @@ html[data-website-theme] .hero-badge,html[data-website-theme] .hero-trust li,htm
 html[data-website-theme] :is(.hero-trust-icon,.trust-icon,.feature-bar-icon){background:var(--t-nav)!important;color:var(--t-a)!important;border:1px solid var(--t-border)!important;box-shadow:var(--t-shadow)!important;border-radius:calc(var(--t-radius)/2)!important;}
 html[data-website-theme] :is(.hero-trust,.trust-bar,.feature-bar) strong{color:var(--t-text)!important;}
 html[data-website-theme] :is(.hero-trust span:not(.hero-trust-icon),.trust-bar-item span:not(.trust-icon),.feature-bar-item span:not(.feature-bar-icon)){color:var(--t-muted)!important;}
-html[data-website-theme] .catalog-band,html[data-website-theme] .trust-bar-wrap,html[data-website-theme] .feature-bars{background:var(--t-back)!important;border-color:var(--t-border)!important;}
+html[data-website-theme] .catalog-band,html[data-website-theme] .feature-bars{background:var(--t-back)!important;border-color:var(--t-border)!important;}
 html[data-website-theme] .catalog h2{color:var(--t-text)!important;letter-spacing:-.025em;}
 html[data-website-theme] .catalog-bar{background:var(--t-highlight)!important;box-shadow:none!important;}
 html[data-website-theme] .catalog-search input,html[data-website-theme] .catalog-filters button{background:var(--t-card)!important;border:1px solid var(--t-border)!important;color:var(--t-text)!important;box-shadow:none!important;border-radius:var(--t-button)!important;}
@@ -243,4 +243,27 @@ body .home-main .catalog-band .services-grid{
   body .home-main .catalog-band .services-grid[data-card-layout="vertical"][data-card-size="auto"]{
     grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))!important;
   }
+}
+
+
+/* The five customer benefits need a definite parent width: otherwise the
+   percentage-width child shrinks its auto-margined flex parent to one column. */
+.home-main .trust-bar-wrap{
+  width:100%;min-width:0;align-self:stretch;background:transparent!important;
+  border:0;box-shadow:none;
+}
+.home-main .trust-bar-wrap > .trust-bar{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  border-radius:26px!important;
+  padding:clamp(12px,1.4vw,22px) clamp(14px,1.8vw,28px);
+  gap:clamp(10px,1.25vw,22px);
+}
+.home-main .trust-bar-item{min-width:0;}
+.home-main .trust-bar-item > div{min-width:0;overflow-wrap:anywhere;}
+.home-main .trust-bar .trust-icon{border-radius:14px!important;}
+@media(min-width:601px) and (max-width:899px){
+  .home-main .trust-bar-wrap > .trust-bar{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:600px){
+  .home-main .trust-bar-wrap{display:none;}
 }
