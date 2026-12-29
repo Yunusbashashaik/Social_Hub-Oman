@@ -9,6 +9,11 @@ export default function useScrollMotion(rootRef) {
     const header = root.querySelector(".site-header");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const observed = new Set();
+    const footer = root.querySelector("footer.site-footer");
+    const footerObserver = footer && typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.dataset.footerOffscreen = String(!entry.isIntersecting);
+    }, { rootMargin: "120px 0px" }) : null;
+    if (footerObserver) { footer.dataset.footerOffscreen = "true"; footerObserver.observe(footer); }
     // No scroll-driven transform, forced layout or catalog fade. Native browser scrolling
     // remains responsive; only the header's threshold and near-viewport card motion update.
     const reveal = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {

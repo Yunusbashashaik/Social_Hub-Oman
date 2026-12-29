@@ -1,4 +1,4 @@
-import { DEFAULT_WEBSITE_THEME, WEBSITE_THEMES, INTRO_TIMINGS, isWebsiteTheme, normalizeWebsiteTheme } from "../../shared/websiteTheme.js";
+import { DEFAULT_WEBSITE_THEME, WEBSITE_THEMES, INTRO_TIMINGS, isWebsiteTheme, normalizeWebsiteTheme, websiteFooterScene } from "../../shared/websiteTheme.js";
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs/promises';
@@ -131,4 +131,14 @@ test('API saves theme settings independently, protects authentication, and prese
     assert.equal((await getSettings(pool)).buttonHover,'liquid');
     assert.equal(result.complaintEmail,'original@example.com');assert.equal(result.seasonal.season,'autumn');
   }finally {app?.locals.cleanup();await fs.rm(dir,{recursive:true,force:true});}
+});
+
+test('full-site footer follows every preset and preserves the independent override', () => {
+  for (const item of WEBSITE_THEMES) {
+    assert.equal(websiteFooterScene({theme:item.id}), item.id === "original" ? null : item.id);
+    assert.equal(websiteFooterScene({theme:item.id,footerOverride:true}), null);
+    assert.equal(websiteFooterScene({theme:item.id,footerOverride:false,cardOverride:true}), item.id === "original" ? null : item.id);
+  }
+  assert.equal(websiteFooterScene({theme:"unknown"}), null);
+  assert.equal(websiteFooterScene(undefined), null);
 });

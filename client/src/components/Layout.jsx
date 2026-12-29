@@ -12,6 +12,9 @@ import { filterPublicServices } from "@shared/offers.js";
 import { useSettings } from "../context/SettingsContext.jsx";
 import AdminPanel from "./AdminPanel.jsx";
 import FooterAtmosphere from "./FooterAtmosphere.jsx";
+import WebsiteFooterAtmosphere from "./WebsiteFooterAtmosphere.jsx";
+import { websiteFooterScene } from "@shared/websiteTheme.js";
+import { DEFAULT_FOOTER_THEME } from "@shared/themeCustomization.js";
 import { footerAppearance } from "../lib/themeAppearance.js";
 import ComplaintForm from "./ComplaintForm.jsx";
 import CartPopup from "./CartPopup.jsx";
@@ -36,6 +39,7 @@ export default function Layout({ lang, setLang, t }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings } = useSettings();
+  const footerScene = websiteFooterScene(settings.websiteTheme);
   const isHome = location.pathname === "/" || location.pathname === "";
   const [modal, setModal] = useState(null);
   const [activeSection, setActiveSection] = useState(null);
@@ -459,8 +463,9 @@ export default function Layout({ lang, setLang, t }) {
 
       <Outlet />
 
-      <footer className="site-footer" {...footerAppearance(settings.footerTheme)}>
-        <FooterAtmosphere value={settings.footerTheme} />
+      <footer className="site-footer" data-website-footer-scene={footerScene || undefined}
+        {...footerAppearance(footerScene ? DEFAULT_FOOTER_THEME : settings.footerTheme)}>
+        {footerScene ? <WebsiteFooterAtmosphere key={footerScene} scene={footerScene} /> : <FooterAtmosphere value={settings.footerTheme} />}
         <div className="container footer-grid footer-grid--compact">
           <div className="footer-brand-block">
             <strong className="footer-brand">

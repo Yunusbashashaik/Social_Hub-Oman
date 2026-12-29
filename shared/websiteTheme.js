@@ -37,3 +37,10 @@ export function normalizeWebsiteTheme(value,fallback=DEFAULT_WEBSITE_THEME) {
   }
   return result;
 }
+
+// The full-site preset controls its own footer, unless the admin explicitly
+// enables the independent footer settings. Never overwrite those saved settings.
+export function websiteFooterScene(value) {
+  const theme = normalizeWebsiteTheme(value);
+  return theme.theme === "original" || theme.footerOverride ? null : theme.theme;
+}
