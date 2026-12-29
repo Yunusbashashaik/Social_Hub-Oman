@@ -22,6 +22,7 @@ hero-verification-screenshot.*
 socialhub-oman-data/
 
 !client/src/hero-ultra.webp
+!client/src/hero-8k.webp
 
 !client/src/wallpapers/*.webp
 !assets/*.webp
