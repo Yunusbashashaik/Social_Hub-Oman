@@ -227,9 +227,43 @@ html[data-website-theme] .glass-modal:not(.admin-login-modal) :is(.how-steps p,.
 .app-shell > footer.site-footer > .container{
   width:calc(100% - 2 * var(--storefront-gutter));max-width:none;
 }
-.home-main .hero-banner-media{inset-inline:0;max-width:none;margin-inline:0;background-size:cover;}
-@media(max-width:600px){
-  .home-main .hero-banner-media{width:100%;aspect-ratio:3/2;background-size:contain;}
+/* Preserve every pixel of the selected 3:2 artwork. The media itself sizes
+   the grid row, so desktop-mode phones reporting a 980px layout viewport
+   cannot accidentally trigger a cropped cover image. Text is a grid overlay
+   and can grow the row without stretching or clipping the image. */
+.home-main .hero-banner{
+  display:grid;grid-template-columns:minmax(0,1fr);min-height:0;padding:0;
+}
+.home-main .hero-banner-media{
+  position:relative;inset:auto;grid-area:1 / 1;align-self:start;
+  width:100%;height:auto;aspect-ratio:3 / 2;max-width:none;margin:0;
+  background-size:contain;background-position:center top;
+  transform:none!important;
+}
+.home-main .hero-banner > .hero{
+  grid-area:1 / 1;align-self:center;min-width:0;
+  padding-block:clamp(1.25rem,3vw,2.4rem);
+}
+@media(min-width:901px){
+  .home-shell .home-main .hero-banner > .hero{
+    padding-top:calc(clamp(1.25rem,3vw,2.4rem) + var(--site-header-height));
+  }
+}
+@media(min-width:781px) and (max-width:1280px){
+  .home-main .hero-copy{max-width:min(48vw,40rem);}
+  .home-main .hero-copy .hero-trust{gap:.5rem;}
+  .home-main .hero-copy .hero-trust li{width:100%;padding:7px 6px;overflow-wrap:anywhere;}
+  .home-main .hero-copy .hero-trust-icon{width:30px;height:30px;}
+}
+/* On narrow viewports the unchanged artwork is above the copy, never behind
+   it. The same layout also works for mobile portrait, tablet and zoomed pages. */
+@media(max-width:780px){
+  .home-main .hero-banner{display:block;}
+  .home-main .hero-banner-media{width:100%;aspect-ratio:3 / 2;background-size:contain;}
+  .home-main .hero-banner > .hero{padding-block:1rem 1.75rem;}
+  .home-main .hero-copy{max-width:none;}
+  html[data-website-theme] .home-main .hero-banner-media{background-image:var(--wallpaper-image)!important;}
+  html:not([data-website-theme]) .home-main .hero-banner-media{background-image:var(--wallpaper-image);}
 }
 body .home-main .catalog-band .services-grid{
   gap:clamp(12px,1.35vw,26px) !important;
