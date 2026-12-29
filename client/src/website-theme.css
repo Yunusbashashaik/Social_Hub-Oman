@@ -441,10 +441,9 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
   }
 }
 
-/* A continuously orbiting, theme-coloured light stays on both native-mobile
-   storefront logo circles; it never alters the logo image or desktop header. */
-@media(max-width:600px) {
-  :is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap {
+/* A continuously orbiting, theme-coloured light stays on both
+   storefront logo circles on every viewport, without altering the logo image. */
+:is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap {
     --logo-ring-a:var(--t-a,#79c9ff);
     --logo-ring-b:var(--t-b,#a569ff);
     position:relative;
@@ -463,8 +462,7 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
     mask-image:radial-gradient(circle closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 1.5px));
     animation:oman-mobile-logo-orbit 3.2s linear infinite;
   }
-}
 @keyframes oman-mobile-logo-orbit {to{transform:rotate(1turn);}}
-@media(max-width:600px) and (prefers-reduced-motion:reduce) {
+@media(prefers-reduced-motion:reduce) {
   :is(.site-header .brand-logo,.site-footer .logo-footer) .brand-mark-wrap::after {animation:none;}
 }
