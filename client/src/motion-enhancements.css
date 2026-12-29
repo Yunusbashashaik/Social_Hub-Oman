@@ -99,3 +99,17 @@ body .home-main .card.service-card[data-card-offscreen=true] .service-offer-badg
   .app-shell[data-entrance=true],.site-header .brand-wordmark,.site-header .brand-wordmark span{animation:none!important;transform:none!important;}
   html:has(.app-shell[data-entrance=true]){overflow:auto;}
 }
+
+/* Keep SH mark, navigation and action icons stationary. Only the header name
+   glass pill disappears away from the very top; footer identity is unaffected. */
+.site-header .brand-text{
+  opacity:1;visibility:visible;transform:translateY(0);
+  transition:opacity .32s var(--ease),transform .32s var(--ease),visibility 0s linear;
+}
+.site-header.is-scrolled .brand-text{
+  opacity:0;visibility:hidden;transform:translateY(-5px);
+  transition-delay:0s,0s,.32s;
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header .brand-text,.site-header.is-scrolled .brand-text{transition:none;transform:none;}
+}

@@ -58,7 +58,7 @@ export default function useScrollMotion(rootRef) {
     if (header) resize?.observe(header);
     let past;
     const onScroll = () => {
-      const next = window.scrollY > 12;
+      const next = window.scrollY > 0;
       if (past !== next) { past = next; header?.classList.toggle("is-scrolled", next); }
     };
     onScroll();
