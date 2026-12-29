@@ -88,7 +88,7 @@ html[data-website-theme="clay"]:not([data-website-footer-override="true"]) foote
 html[data-website-theme="clay"] .cart-item-remove,html[data-website-theme="editorial"] .cart-item-remove{color:#a33457!important;}
 html[data-website-theme]:not([data-website-card-override="true"]) .home-main .service-card .service-icon-img{image-rendering:auto!important;}
 
-/* Live themes retain native scrolling, real wallpaper and existing card geometry. */
+/* Live themes retain native scrolling, selected wallpaper and existing card geometry. */
 html[data-website-theme] .app-shell,
 html[data-website-theme] .cart-layer{
   --text:var(--t-text);--muted:var(--t-muted);--accent:var(--t-a);--accent-hover:var(--t-a);
@@ -154,6 +154,32 @@ html[data-website-theme-preview] .header-whatsapp,html[data-website-theme-previe
   html[data-website-theme] .hero-trust li{padding:6px 5px;min-width:0;}
   html[data-website-theme] .site-header .nav-links .nav-link-btn{border-radius:14px!important;}
   html[data-website-theme] .site-header .brand-text{border-radius:999px!important;}
+}
+/* Each selected theme owns a 3:2 wallpaper, with one responsive source loaded at a time. Original uses the unchanged defaults. */
+html[data-website-theme="liquid"]{--wallpaper-image:url("./wallpapers/liquid-wide.webp");}
+html[data-website-theme="aurora"]{--wallpaper-image:url("./wallpapers/aurora-wide.webp");}
+html[data-website-theme="prism"]{--wallpaper-image:url("./wallpapers/prism-wide.webp");}
+html[data-website-theme="clay"]{--wallpaper-image:url("./wallpapers/clay-wide.webp");}
+html[data-website-theme="cosmic"]{--wallpaper-image:url("./wallpapers/cosmic-wide.webp");}
+html[data-website-theme="editorial"]{--wallpaper-image:url("./wallpapers/editorial-wide.webp");}
+html[data-website-theme="jade"]{--wallpaper-image:url("./wallpapers/jade-wide.webp");}
+@media (max-width: 780px){
+html[data-website-theme="liquid"]{--wallpaper-image:url("./wallpapers/liquid-mobile.webp");}
+html[data-website-theme="aurora"]{--wallpaper-image:url("./wallpapers/aurora-mobile.webp");}
+html[data-website-theme="prism"]{--wallpaper-image:url("./wallpapers/prism-mobile.webp");}
+html[data-website-theme="clay"]{--wallpaper-image:url("./wallpapers/clay-mobile.webp");}
+html[data-website-theme="cosmic"]{--wallpaper-image:url("./wallpapers/cosmic-mobile.webp");}
+html[data-website-theme="editorial"]{--wallpaper-image:url("./wallpapers/editorial-mobile.webp");}
+html[data-website-theme="jade"]{--wallpaper-image:url("./wallpapers/jade-mobile.webp");}
+}
+@media (min-width:1800px), (min-width:1024px) and (min-resolution:2dppx){
+html[data-website-theme="liquid"]{--wallpaper-image:url("./wallpapers/liquid-ultra.webp");}
+html[data-website-theme="aurora"]{--wallpaper-image:url("./wallpapers/aurora-ultra.webp");}
+html[data-website-theme="prism"]{--wallpaper-image:url("./wallpapers/prism-ultra.webp");}
+html[data-website-theme="clay"]{--wallpaper-image:url("./wallpapers/clay-ultra.webp");}
+html[data-website-theme="cosmic"]{--wallpaper-image:url("./wallpapers/cosmic-ultra.webp");}
+html[data-website-theme="editorial"]{--wallpaper-image:url("./wallpapers/editorial-ultra.webp");}
+html[data-website-theme="jade"]{--wallpaper-image:url("./wallpapers/jade-ultra.webp");}
 }
 /* Screen-size and device-pixel-ratio aware wallpaper. Never send the UHD image to narrow phones. */
 @media (min-width:1800px), (min-width:1024px) and (min-resolution:2dppx){

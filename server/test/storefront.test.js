@@ -41,3 +41,11 @@ test("first paint embeds only validated public website design on home and compla
     assert.equal(value.primaryColor,"#a84c2c");assert.doesNotMatch(r.text,/not embedded/);
   }
 });
+
+test("selected website designs skip the original wallpaper preloads", async () => {
+  const api = page(() => [], () => ({ websiteTheme: { theme: "jade" } }));
+  assert.doesNotMatch((await api.get("/").expect(200)).text, /rel="preload" as="image"/);
+  const original = page(() => [], () => ({ websiteTheme: { theme: "original" } }));
+  assert.match((await original.get("/").expect(200)).text, /rel="preload" as="image"/);
+  assert.doesNotMatch((await original.get("/?websiteThemePreview=test").expect(200)).text, /rel="preload" as="image"/);
+});

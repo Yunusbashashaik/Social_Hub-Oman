@@ -23,7 +23,7 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
   return <section className="website-theme-editor" aria-label={say(lang,"Whole website theme settings","إعدادات تصميم الموقع بالكامل")}>
     <div className="theme-panel">
       <h2>{say(lang,"Whole Website Themes","تصاميم الموقع بالكامل")}</h2>
-      <p className="theme-hint">{say(lang,"One coordinated design for the header, homepage, catalog, buttons, cart, dialogs and footer. Your original wallpaper and catalog are preserved.","تصميم متناسق للرأس والصفحة الرئيسية والكتالوج والأزرار والسلة والتذييل. تبقى الخلفية والكتالوج كما هما.")}</p>
+      <p className="theme-hint">{say(lang,"One coordinated design for the header, homepage, matching wallpaper, catalog, buttons, cart, dialogs and footer. Original restores the original wallpaper. Your catalog is preserved.","تصميم متناسق للرأس والصفحة الرئيسية والخلفية والكتالوج والأزرار والسلة والتذييل. يعيد التصميم الأصلي الخلفية الأصلية، ويبقى الكتالوج كما هو.")}</p>
       <div className="website-theme-swatches" role="group" aria-label={say(lang,"Choose website theme","اختر تصميم الموقع")}>
         {WEBSITE_THEMES.map(theme=><button type="button" key={theme.id} className="website-theme-choice" disabled={busy} aria-pressed={value.theme===theme.id} onClick={()=>select(theme.id)}>
           <span className="website-theme-sample" style={{"--swatch-one":theme.colors[0],"--swatch-two":theme.colors[1]}} aria-hidden="true"><i/><i/><i/></span>

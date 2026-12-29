@@ -19,6 +19,11 @@ export async function sendStorefront(req, res, dist, publicServices, publicSetti
   };
   const [catalog, theme] = await Promise.all([complaint ? null : readCatalog(), readTheme()]);
   let bootstrap = theme ? '<script type="application/json" id="initial-website-theme">' + json(theme) + '</script>' : '';
+  // The original HTML preloads only its static wallpaper. The selected theme CSS
+  // will load the matching responsive image; avoid fetching the original too.
+  if ((theme && theme.theme !== "original") || req.query?.websiteThemePreview) {
+    html = html.replace(/<link rel="preload" as="image"[^>]*>/g, "");
+  }
   if (complaint) {
     html = html.replaceAll('https://socialhubomr.com/"', 'https://socialhubomr.com/complaint"')
       .replace(/<title>.*?<\/title>/, '<title>Submit a Complaint — Social Hub Oman</title>')
