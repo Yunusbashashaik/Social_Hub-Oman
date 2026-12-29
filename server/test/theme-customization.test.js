@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_THEME, WEBSITE_THEMES, INTRO_TIMINGS, isWebsiteTheme, normalizeWebsiteTheme } from "../../shared/websiteTheme.js";
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs/promises';
@@ -32,6 +33,22 @@ test('all five independent hover choices validate and old settings stay unchange
   assert.equal(normalizeButtonHover('invalid'),DEFAULT_BUTTON_HOVER);
   for(const item of BUTTON_HOVER_EFFECTS)assert.equal(validateSettings({buttonHover:item.id}).buttonHover,item.id);
   for(const buttonHover of ['invalid',{},true,null,'<script>'])assert.throws(()=>validateSettings({buttonHover}),/Invalid button hover/);
+});
+
+test('seven website designs plus original, validated custom accents and slower intro', () => {
+  assert.equal(WEBSITE_THEMES.length,8);
+  assert.equal(normalizeWebsiteTheme(undefined).theme,'original');
+  assert.equal(INTRO_TIMINGS[DEFAULT_WEBSITE_THEME.introSpeed].hold+INTRO_TIMINGS[DEFAULT_WEBSITE_THEME.introSpeed].reveal,4300);
+  for(const item of WEBSITE_THEMES) {
+    const websiteTheme={...DEFAULT_WEBSITE_THEME,theme:item.id};
+    assert.ok(isWebsiteTheme(websiteTheme));assert.deepEqual(validateSettings({websiteTheme}).websiteTheme,websiteTheme);
+  }
+  for(const websiteTheme of [null,true,'jade',[],{theme:'invalid'},{introSpeed:'turbo'},{primaryColor:'url(x)'},{secondaryColor:'#xyz'},{introEnabled:'false'},{cardOverride:1},{__unexpected:'bad'}]){
+    assert.throws(()=>validateSettings({websiteTheme}),/Invalid website theme/);
+  }
+  const choice={...DEFAULT_WEBSITE_THEME,theme:'jade',introSpeed:'cinematic',primaryColor:'#81e6b3'};
+  assert.deepEqual(normalizeWebsiteTheme({cardOverride:true},choice),{...choice,cardOverride:true});
+  assert.deepEqual(normalizeWebsiteTheme({theme:'bad',primaryColor:'invalid'}),DEFAULT_WEBSITE_THEME);
 });
 
 test('Popular and New Year offer are independent, old rows default to false, expiry follows existing offers', () => {
@@ -80,6 +97,8 @@ test('API saves theme settings independently, protects authentication, and prese
     const footerTheme={...DEFAULT_FOOTER_THEME,theme:'aurora',primary:'#25e9b0',secondary:'#7959ff',speed:'fast'};
     await request(app).put('/api/admin/settings').send({cardTheme}).expect(401);
     await request(app).put('/api/admin/settings').send({buttonHover:'liquid'}).expect(401);
+    await request(app).put('/api/admin/settings').send({websiteTheme:{theme:'jade'}}).expect(401);
+    assert.deepEqual((await getSettings(pool)).websiteTheme,DEFAULT_WEBSITE_THEME);
     assert.equal((await getSettings(pool)).buttonHover,'existing');
     assert.equal(rows.has('cardTheme'),false);
     const token=(await request(app).post('/api/admin/login').send({username:'testadmin',password:'test-only-password-123'}).expect(200)).body.token;
@@ -87,6 +106,12 @@ test('API saves theme settings independently, protects authentication, and prese
     await request(app).put('/api/admin/settings').set(auth).send({cardTheme}).expect(200);
     await request(app).put('/api/admin/settings').set(auth).send({footerTheme}).expect(200);
     await request(app).put('/api/admin/settings').set(auth).send({buttonHover:'liquid'}).expect(200);
+    const websiteTheme={...DEFAULT_WEBSITE_THEME,theme:'prism',introSpeed:'cinematic',secondaryColor:'#00f9c2'};
+    for(const item of WEBSITE_THEMES) await request(app).put('/api/admin/settings').set(auth).send({websiteTheme:{theme:item.id}}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme:{cardOverride:true}}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme:{introSpeed:'bad'}}).expect(400);
+    assert.deepEqual((await getSettings(pool)).websiteTheme,{...websiteTheme,cardOverride:true});
     await request(app).put('/api/admin/settings').set(auth).send({buttonHover:'incorrect'}).expect(400);
     await request(app).put('/api/admin/settings').set(auth).send({cardTheme:{width:999},footerTheme:{theme:'gold'}}).expect(400);
     assert.deepEqual((await getSettings(pool)).cardTheme,cardTheme);
@@ -98,6 +123,12 @@ test('API saves theme settings independently, protects authentication, and prese
     const result=(await request(app).get('/api/settings').expect(200)).body.settings;
     assert.deepEqual(result.cardTheme,DEFAULT_CARD_THEME);assert.deepEqual(result.footerTheme,footerTheme);
     assert.equal(result.buttonHover,'liquid');
+    assert.deepEqual(result.websiteTheme,{...websiteTheme,cardOverride:true});
+    const freshToken=(await request(app).post('/api/admin/login').send({username:'testadmin',password:'test-only-password-123'}).expect(200)).body.token;
+    await request(app).put('/api/admin/settings').set('Authorization','Bearer '+freshToken).send({websiteTheme:DEFAULT_WEBSITE_THEME}).expect(200);
+    assert.deepEqual((await getSettings(pool)).websiteTheme,DEFAULT_WEBSITE_THEME);
+    assert.deepEqual((await getSettings(pool)).footerTheme,footerTheme);
+    assert.equal((await getSettings(pool)).buttonHover,'liquid');
     assert.equal(result.complaintEmail,'original@example.com');assert.equal(result.seasonal.season,'autumn');
   }finally {app?.locals.cleanup();await fs.rm(dir,{recursive:true,force:true});}
 });

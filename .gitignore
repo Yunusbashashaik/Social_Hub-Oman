@@ -20,3 +20,5 @@ admin-state.json
 *.webp
 hero-verification-screenshot.*
 socialhub-oman-data/
+
+!client/src/hero-ultra.webp

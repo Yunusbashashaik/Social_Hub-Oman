@@ -22,6 +22,7 @@ import SocialLinks from "./SocialLinks.jsx";
 import { useCart } from "../cart/CartContext.jsx";
 import useScrollMotion from "../hooks/useScrollMotion.js";
 import WebsiteEntrance from "./WebsiteEntrance.jsx";
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 
 const smoothBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const normalNavigation = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -38,7 +39,9 @@ export default function Layout({ lang, setLang, t }) {
   const isHome = location.pathname === "/" || location.pathname === "";
   const [modal, setModal] = useState(null);
   const [activeSection, setActiveSection] = useState(null);
-  const [entrance, setEntrance] = useState(() => isHome && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const introEnabled = settings.websiteTheme.introEnabled && (!websiteThemePreview || websiteThemePreview.intro);
+  const [entrance, setEntrance] = useState(() => isHome && introEnabled && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const showEntrance=entrance && introEnabled;
   const [brandCycle, setBrandCycle] = useState(0);
   const finishEntrance = useCallback(() => { setEntrance(false); setBrandCycle(v => v + 1); }, []);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -220,8 +223,8 @@ export default function Layout({ lang, setLang, t }) {
 
   return (
     <>
-    <WebsiteEntrance active={entrance} onFinish={finishEntrance} lang={lang}/>
-    <div className={`app-shell${isHome ? " home-shell" : ""}`} ref={shellRef} data-entrance={entrance ? "true" : undefined} inert={entrance ? true : undefined}>
+    <WebsiteEntrance active={showEntrance} onFinish={finishEntrance} lang={lang} theme={settings.websiteTheme}/>
+    <div className={`app-shell${isHome ? " home-shell" : ""}`} ref={shellRef} data-entrance={showEntrance ? "true" : undefined} inert={showEntrance ? true : undefined}>
       <header className="site-header">
         <div className="container header-inner">
           <Link to="/" className="logo" aria-label="Social Hub" onClick={handleLogo}>
@@ -420,6 +423,7 @@ export default function Layout({ lang, setLang, t }) {
 
             <button
               type="button"
+              disabled={Boolean(websiteThemePreview)}
               className="header-icon-btn header-admin"
               aria-label={t.navAdmin}
               title={t.navAdmin}
@@ -549,7 +553,7 @@ export default function Layout({ lang, setLang, t }) {
         </GlassModal>
       ) : null}
 
-      <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />
+      {!websiteThemePreview && <AdminPanel open={adminOpen} onClose={() => setAdminOpen(false)} t={t} />}
     </div>
     </>
   );

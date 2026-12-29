@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_THEME } from "../../shared/websiteTheme.js";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import fs from "fs";
@@ -76,6 +77,21 @@ describe("services + admin API", () => {
     assert.equal(res.status, 200);
     assert.ok(res.body.settings.complaintEmail);
     assert.ok(Array.isArray(res.body.settings.whatsappNumbers));
+  });
+
+  it("persists whole-site settings in SQLite without overwriting other settings", async () => {
+    const auth={Authorization:`Bearer ${token}`};
+    const before=(await request(app).get("/api/settings").expect(200)).body.settings;
+    assert.deepEqual(before.websiteTheme,DEFAULT_WEBSITE_THEME);
+    const websiteTheme={...DEFAULT_WEBSITE_THEME,theme:"cosmic",introSpeed:"cinematic",primaryColor:"#ad43ef"};
+    await request(app).put("/api/admin/settings").send({websiteTheme}).expect(401);
+    await request(app).put("/api/admin/settings").set(auth).send({websiteTheme}).expect(200);
+    await request(app).put("/api/admin/settings").set(auth).send({websiteTheme:{footerOverride:true}}).expect(200);
+    await request(app).put("/api/admin/settings").set(auth).send({websiteTheme:{theme:"invalid"}}).expect(400);
+    const saved=(await request(app).get("/api/settings").expect(200)).body.settings;
+    assert.deepEqual(saved,{...before,websiteTheme:{...websiteTheme,footerOverride:true}});
+    await request(app).put("/api/admin/settings").set(auth).send({websiteTheme:DEFAULT_WEBSITE_THEME}).expect(200);
+    assert.deepEqual((await request(app).get("/api/settings").expect(200)).body.settings,before);
   });
 
   it("rejects bad login", async () => {

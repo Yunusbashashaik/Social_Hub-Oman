@@ -1,3 +1,4 @@
+import { normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { normalizeButtonHover } from "../../../shared/buttonHover.js";
 import fs from "fs";
 import path from "path";
@@ -333,6 +334,7 @@ function settingsSignature(settings) {
     cardTheme: normalizeCardTheme(value.cardTheme),
     footerTheme: normalizeFooterTheme(value.footerTheme),
     buttonHover: normalizeButtonHover(value.buttonHover),
+    websiteTheme: normalizeWebsiteTheme(value.websiteTheme),
   });
 }
 

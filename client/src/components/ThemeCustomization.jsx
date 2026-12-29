@@ -5,6 +5,8 @@ import {
 } from "@shared/themeCustomization.js";
 import { DEFAULT_BUTTON_HOVER, normalizeButtonHover } from "@shared/buttonHover.js";
 import ButtonHoverSettings from "./ButtonHoverSettings.jsx";
+import WebsiteThemeSettings from "./WebsiteThemeSettings.jsx";
+import { DEFAULT_WEBSITE_THEME, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
 import { isExpiredOffer } from "@shared/offers.js";
 import { cardGridAppearance, footerAppearance } from "../lib/themeAppearance.js";
 import ServiceCard from "./ServiceCard.jsx";
@@ -91,13 +93,16 @@ function Swatches({themes,selected,onSelect,lang,disabled}) {
 }
 
 export default function ThemeCustomization({settings,services,t,lang,onSave}) {
-  const [tab,setTab]=useState("cardTheme");
+  const [tab,setTab]=useState("websiteTheme");
+  const [siteTheme,setSiteTheme]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
+  const [savedSite,setSavedSite]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
   const [card,setCard]=useState(()=>normalizeCardTheme(settings.cardTheme));
   const [footer,setFooter]=useState(()=>normalizeFooterTheme(settings.footerTheme));
   const [buttonHover,setButtonHover]=useState(()=>normalizeButtonHover(settings.buttonHover));
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const samples=services.filter(service=>!isExpiredOffer(service)).slice(0,2);
+  const activeSite=tab==="websiteTheme";
   const activeCard=tab==="cardTheme";
   const activeHover=tab==="buttonHover";
   function changeCard(key,value) {
@@ -128,28 +133,37 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       if(patch.cardTheme!==undefined)setCard(normalizeCardTheme(saved.cardTheme));
       if(patch.footerTheme!==undefined)setFooter(normalizeFooterTheme(saved.footerTheme));
       if(patch.buttonHover!==undefined)setButtonHover(normalizeButtonHover(saved.buttonHover));
+      if(patch.websiteTheme!==undefined){
+        const next=normalizeWebsiteTheme(saved.websiteTheme);setSavedSite(next);
+        if(patch.websiteTheme.theme!==undefined)setSiteTheme(next);
+        else setSiteTheme(old=>({...old,...patch.websiteTheme}));
+      }
     } catch(e) {setError(e.message || choose(lang,"Unable to save settings","تعذر حفظ الإعدادات"));}
     finally {setBusy(false);}
   }
-  const save=()=>persist(activeCard?{cardTheme:card}:{footerTheme:footer});
-  const reset=()=>persist(activeCard?{cardTheme:{...DEFAULT_CARD_THEME}}:{footerTheme:{...DEFAULT_FOOTER_THEME}});
-  const resetAll=()=>persist({cardTheme:{...DEFAULT_CARD_THEME},footerTheme:{...DEFAULT_FOOTER_THEME},buttonHover:DEFAULT_BUTTON_HOVER});
+  const overrideKey=activeCard?"cardOverride":"footerOverride";
+  const save=()=>persist({...(activeCard?{cardTheme:card}:{footerTheme:footer}),...(savedSite.theme!=="original"?{websiteTheme:{[overrideKey]:true}}:{})});
+  const reset=()=>persist({...(activeCard?{cardTheme:{...DEFAULT_CARD_THEME}}:{footerTheme:{...DEFAULT_FOOTER_THEME}}),websiteTheme:{[overrideKey]:false}});
+  const resetAll=()=>persist({cardTheme:{...DEFAULT_CARD_THEME},footerTheme:{...DEFAULT_FOOTER_THEME},buttonHover:DEFAULT_BUTTON_HOVER,websiteTheme:{...DEFAULT_WEBSITE_THEME}});
   return <section className="oman-theme-editor" aria-label={t.adminThemeTitle}>
     <div className="theme-topline">
-      <p>{choose(lang,"Customize cards, footer animation and button effects independently.","خصص تصميم البطاقات وحركة التذييل بشكل مستقل.")}</p>
+      <p>{choose(lang,"Customize the whole website, cards, footer animation and button effects independently.","خصص تصميم البطاقات وحركة التذييل بشكل مستقل.")}</p>
       <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
     </div>
-    <p className="theme-hint">{choose(lang,"Reset applies the original design immediately. Other settings save only when you press Save & Apply.","تعيد إعادة الضبط التصميم الأصلي فوراً. تحفظ الإعدادات الأخرى عند الضغط على حفظ وتطبيق.")}</p>
+    <p className="theme-hint">{choose(lang,"Reset applies the default for that section immediately. Other settings save only when you press Save & Apply.","تعيد إعادة الضبط التصميم الأصلي فوراً. تحفظ الإعدادات الأخرى عند الضغط على حفظ وتطبيق.")}</p>
     <div className="theme-tabs">
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeSite} onClick={()=>setTab("websiteTheme")}>{choose(lang,"Website Theme","تصميم الموقع")}</button>
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}>{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}>{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}>{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
     </div>
     {error&&<p className="error-text" role="alert">{error}</p>}
-    {activeHover ? <ButtonHoverSettings value={buttonHover} setValue={setButtonHover} lang={lang} busy={busy} t={t}
+    {activeSite ? <WebsiteThemeSettings value={siteTheme} onChange={setSiteTheme} lang={lang} busy={busy} t={t}
+      onSave={()=>persist({websiteTheme:siteTheme})} onReset={()=>persist({websiteTheme:{...DEFAULT_WEBSITE_THEME}})}/> : activeHover ? <ButtonHoverSettings value={buttonHover} setValue={setButtonHover} lang={lang} busy={busy} t={t}
       onSave={()=>persist({buttonHover})} onReset={()=>persist({buttonHover:DEFAULT_BUTTON_HOVER})}/> : <div className="theme-settings-grid">
       <div className="theme-panel">
         <h2>{activeCard?choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك"):choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</h2>
+        {savedSite.theme!=="original"&&<p className="theme-hint">{choose(lang,"Saving this section activates its independent override. Reset returns this section to the selected website theme.","حفظ هذا القسم يفعل التخصيص المستقل. إعادة الضبط تعيد تصميم الموقع المحدد.")}</p>}
         <div className="theme-control-list">
           {(activeCard?cardFields:footerFields).map(field=><Field key={field[0]} field={field} section={tab} value={(activeCard?card:footer)[field[0]]}
             change={activeCard?changeCard:changeFooter} lang={lang} disabled={busy}/>)}

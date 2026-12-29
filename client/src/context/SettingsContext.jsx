@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { normalizeWebsiteTheme } from "@shared/websiteTheme.js";
+import { applyWebsiteTheme, initialWebsiteTheme, websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { DEFAULT_SETTINGS } from "../data/defaultSettings.js";
 import { cachedPublicSettings, fetchPublicSettings } from "../lib/adminApi.js";
 
@@ -9,7 +11,10 @@ const SettingsContext = createContext({
 
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(
-    () => cachedPublicSettings() || DEFAULT_SETTINGS,
+    () => {
+      const cached=cachedPublicSettings() || DEFAULT_SETTINGS;
+      return {...cached, websiteTheme:initialWebsiteTheme() || normalizeWebsiteTheme(cached.websiteTheme)};
+    },
   );
 
   const revision = useRef(0);
@@ -47,9 +52,11 @@ export function SettingsProvider({ children }) {
     };
   }, [refreshSettings]);
 
+  const effectiveSettings=useMemo(()=>({...settings,websiteTheme:websiteThemePreview?.value || normalizeWebsiteTheme(settings.websiteTheme)}),[settings]);
+  useLayoutEffect(()=>applyWebsiteTheme(effectiveSettings.websiteTheme),[effectiveSettings.websiteTheme]);
   const value = useMemo(
-    () => ({ settings, refreshSettings }),
-    [settings, refreshSettings],
+    () => ({ settings:effectiveSettings, refreshSettings }),
+    [effectiveSettings, refreshSettings],
   );
 
   return (

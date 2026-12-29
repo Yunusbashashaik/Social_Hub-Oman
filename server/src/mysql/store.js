@@ -1,3 +1,4 @@
+import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import fs from 'node:fs/promises';
 import { connect, isIP } from 'node:net';
@@ -156,12 +157,14 @@ export async function getSettings(db) {
   }
   settings.seasonal = normalizeSeasonalSettings(settings.seasonal);
   settings.buttonHover = normalizeButtonHover(settings.buttonHover);
+  settings.websiteTheme = normalizeWebsiteTheme(settings.websiteTheme);
   for (const key of ['cardTheme', 'footerTheme']) settings[key] = normalizeThemeSettings(key, settings[key]);
   return settings;
 }
 export function validateSettings(input) {
   const out = {};
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (input[key] !== undefined) out[key] = input[key];
+  if (out.websiteTheme !== undefined && !isWebsiteTheme(out.websiteTheme)) bad("Invalid website theme settings.");
   if (out.buttonHover !== undefined && !isButtonHover(out.buttonHover)) bad("Invalid button hover effect.");
   if (out.seasonal !== undefined) {
     if (!isSeasonalSettings(out.seasonal)) bad('Invalid seasonal settings: choose a season, animation ON/OFF, speed, size and density.');
@@ -201,6 +204,7 @@ export async function putSettings(db, input) {
   for (const key of ['cardTheme', 'footerTheme']) {
     if (patch[key] !== undefined) patch[key] = normalizeThemeSettings(key, patch[key], (await getSettings(db))[key]);
   }
+  if (patch.websiteTheme !== undefined) patch.websiteTheme = normalizeWebsiteTheme(patch.websiteTheme, (await getSettings(db)).websiteTheme);
   for (const [key, value] of Object.entries(patch)) await db.execute(
     'INSERT INTO settings (`key`,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)', [key, JSON.stringify(value)]);
   return getSettings(db);

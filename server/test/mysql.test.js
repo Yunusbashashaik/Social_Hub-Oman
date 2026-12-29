@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_THEME } from "../../shared/websiteTheme.js";
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generateKeyPairSync } from 'node:crypto';
@@ -155,9 +156,16 @@ test('MySQL end-to-end: edits, deletion, images, import rollback, complaint reso
     await request(app).put('/api/admin/settings').set(auth).send({ cardTheme }).expect(200);
     await request(app).put('/api/admin/settings').set(auth).send({ footerTheme }).expect(200);
     await request(app).put('/api/admin/settings').set(auth).send({ buttonHover: 'liquid' }).expect(200);
+    const websiteTheme={...DEFAULT_WEBSITE_THEME,theme:'jade',introSpeed:'cinematic',footerOverride:true};
+    await request(app).put('/api/admin/settings').send({websiteTheme}).expect(401);
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme}).expect(200);
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme:{primaryColor:'#19b875'}}).expect(200);
+    websiteTheme.primaryColor='#19b875';
+    await request(app).put('/api/admin/settings').set(auth).send({websiteTheme:{introEnabled:'false'}}).expect(400);
     await request(app).put('/api/admin/settings').set(auth).send({ buttonHover: 'bad' }).expect(400);
     const themed = (await request(app).get('/api/settings').expect(200)).body.settings;
     assert.equal(themed.buttonHover,'liquid');
+    assert.deepEqual(themed.websiteTheme,websiteTheme);
     assert.deepEqual(themed.cardTheme, cardTheme); assert.deepEqual(themed.footerTheme, footerTheme);
     await request(app).put('/api/admin/settings').set(auth).send({ cardTheme: { width: 1 } }).expect(400);
     const created = await request(app).post('/api/admin/services').set(auth).send({ nameEn: 'Custom', nameAr: 'اختبار', prices: { month: 7.125, year: 77 } }).expect(201);
@@ -178,6 +186,7 @@ test('MySQL end-to-end: edits, deletion, images, import rollback, complaint reso
     assert.equal(snapshot.services[0].popular, true); assert.equal(snapshot.services[0].offerType, 'newYear');
     assert.deepEqual(snapshot.settings.cardTheme, cardTheme); assert.deepEqual(snapshot.settings.footerTheme, footerTheme);
     assert.equal(snapshot.settings.buttonHover,'liquid');
+    assert.deepEqual(snapshot.settings.websiteTheme,websiteTheme);
     const backup = await request(app).get('/api/admin/catalog-backup').set(auth).expect(200);
     const legacy = structuredClone(backup.body);
     legacy.services[0].imageData = legacy.services[0].imageBase64;
@@ -208,6 +217,7 @@ test('MySQL end-to-end: edits, deletion, images, import rollback, complaint reso
     assert.deepEqual((await request(app).get('/api/settings')).body.settings.cardTheme, cardTheme);
     assert.deepEqual((await request(app).get('/api/settings')).body.settings.footerTheme, footerTheme);
     assert.equal((await request(app).get('/api/settings')).body.settings.buttonHover,'liquid');
+    assert.deepEqual((await request(app).get('/api/settings')).body.settings.websiteTheme,websiteTheme);
     assert.equal((await request(app).get('/api/settings')).body.settings.aboutEn, 'Saved text');
     assert.deepEqual((await request(app).get('/api/settings')).body.settings.seasonal, seasonal);
     const complaints = (await request(app).get('/api/admin/complaints').set(freshAuth).expect(200)).body.complaints;

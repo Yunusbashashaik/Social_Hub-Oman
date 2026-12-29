@@ -9,6 +9,8 @@ import "./index.css";
 import "./storefront-glass.css";
 import "./button-hover.css";
 import "./motion-enhancements.css";
+import "./website-theme.css";
+import "./website-entrance.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

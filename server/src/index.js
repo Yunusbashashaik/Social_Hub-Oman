@@ -1,3 +1,4 @@
+import { getAllSettings } from "./models/Settings.js";
 import { sendStorefront } from "./storefront.js";
 import { listPublicServices } from "./models/Service.js";
 import cors from "cors";
@@ -44,7 +45,7 @@ app.use("/api/complaints", complaintRouter);
 
 const clientDist = path.join(__dirname, "..", "..", "client", "dist");
 const sendPage = (req, res, next) => {
-  sendStorefront(req, res, clientDist, listPublicServices).catch(next);
+  sendStorefront(req, res, clientDist, listPublicServices, getAllSettings).catch(next);
 };
 app.get(["/", "/index.html"], sendPage);
 app.use(express.static(clientDist, { index: false }));

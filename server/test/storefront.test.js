@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import { sendStorefront } from "../src/storefront.js";
 
 const client = fileURLToPath(new URL("../../client/", import.meta.url));
-function page(catalog) {
+function page(catalog,settings) {
   const app = express();
-  app.get("*", (req, res, next) => sendStorefront(req, res, client, catalog).catch(next));
+  app.get("*", (req, res, next) => sendStorefront(req, res, client, catalog,settings).catch(next));
   return request(app);
 }
 
@@ -28,4 +28,16 @@ test("complaint page skips the catalog and uses the local store identity", async
   assert.equal(reads, 0);
   assert.ok(response.text.includes("https://socialhubomr.com/complaint"));
   assert.doesNotMatch(response.text, /initial-public-catalog|rel="preload" as="image"/);
+});
+
+
+test("first paint embeds only validated public website design on home and complaint", async () => {
+  const websiteTheme={theme:"editorial",introSpeed:"cinematic",primaryColor:"#a84c2c"};
+  const api=page(()=>[],()=>({websiteTheme,privateValue:"not embedded"}));
+  for(const route of ["/","/complaint"]){
+    const r=await api.get(route).expect(200);
+    const value=JSON.parse(r.text.match(/id="initial-website-theme">([^<]*)<\/script>/)[1]);
+    assert.equal(value.theme,"editorial");assert.equal(value.introSpeed,"cinematic");
+    assert.equal(value.primaryColor,"#a84c2c");assert.doesNotMatch(r.text,/not embedded/);
+  }
 });

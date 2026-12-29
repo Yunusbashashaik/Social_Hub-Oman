@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_THEME } from "../../../shared/websiteTheme.js";
 import { DEFAULT_BUTTON_HOVER } from "../../../shared/buttonHover.js";
 import { DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME } from "../../../shared/themeCustomization.js";
 import { DEFAULT_SEASONAL } from "../../../shared/seasonal.js";
@@ -7,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   cardTheme: { ...DEFAULT_CARD_THEME },
   footerTheme: { ...DEFAULT_FOOTER_THEME },
   buttonHover: DEFAULT_BUTTON_HOVER,
+  websiteTheme: { ...DEFAULT_WEBSITE_THEME },
   complaintEmail: "global2stor2@gmail.com",
   whatsappNumbers: ["923254308205", "933274596027"],
   aboutEn:

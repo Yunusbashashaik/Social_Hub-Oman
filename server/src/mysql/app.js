@@ -225,7 +225,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found.' }));
   const dist = path.join(root, 'client/dist');
   const sendPage = wrap(async (req, res) => {
-    await sendStorefront(req, res, dist, publicServices);
+    await sendStorefront(req, res, dist, publicServices, () => getSettings(pool));
   });
   app.get(['/', '/index.html'], sendPage);
   app.use(express.static(dist, { index: false }));

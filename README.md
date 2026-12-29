@@ -143,3 +143,9 @@ Pushes to **`main`** run [`.github/workflows/deploy-pages.yml`](.github/workflow
 If the workflow has not run yet, go to **Actions** → **Deploy to GitHub Pages** → **Run workflow**.
 
 The homepage has **no bundled catalog**. If the API is unavailable it stays empty until Admin adds services on the Node server (`npm start` on a host such as Render or GoDaddy Node). Live Admin data is stored in `/root/socialhub-oman-data` when the app runs from `/root`.
+
+### Whole website theme (Oman)
+
+Admin → Theme Customization → **Website Theme** includes the current design plus Liquid Crystal, Aurora Flow, Holographic Prism, Soft Clay, Cosmic Nebula, Editorial Luxe and Frosted Jade. The scrollable desktop/mobile preview uses the actual storefront and draft settings without placing orders. Save & Apply persists the selection, optional colors, independent card/footer override switches, and landing intro speed/enabled setting in the existing settings table. Reset Website Theme affects only that setting; existing card dimensions, footer settings, hover effects, seasonal settings, services, images and contact details remain intact. When a full-site design is active, saving individual card/footer settings opts that section into its independent override; its reset rejoins the full-site design.
+
+The original wallpaper is preserved; a 3840 × 2560 WebP is derived from the existing HD artwork and selected only for large/high-DPI desktop displays. The existing phone and standard-resolution assets remain unchanged. The scalable theme-specific SVG welcome has Normal (3.2s), Slow (4.3s default), and Cinematic (5.7s) settings, supports tapping to skip and honors reduced-motion. No new secrets, MySQL tables, or migrations are required.
