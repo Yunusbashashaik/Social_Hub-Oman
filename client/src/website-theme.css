@@ -169,7 +169,7 @@ html[data-website-theme-preview] .header-whatsapp,html[data-website-theme-previe
   .hero h1{font-size:clamp(3.35rem,3.1vw,4rem);}
   .header-inner .brand-mark-wrap{width:3.2rem;height:3.2rem;}
   .site-header .header-actions :is(.header-icon-btn,.lang-menu-toggle,.nav-toggle){width:2.75rem;height:2.75rem;}
-  .catalog-band .services-grid:not([data-card-size="custom"]){grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));}
+
   .catalog-band .card.service-card .service-icon{width:4.5rem!important;height:4.5rem!important;}
   .site-footer{padding-block:2.8rem;}
 }
@@ -191,5 +191,5 @@ html[data-website-theme] .glass-modal:not(.admin-login-modal) :is(.how-steps p,.
   .container,.site-header .container.header-inner{width:min(3150px,94vw);}
   .hero-banner-media{max-width:3300px;}
   .header-inner .brand-tagline{max-width:20rem;}
-  .catalog-band .services-grid:not([data-card-size="custom"]){grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));}
+  body .home-main .catalog-band .services-grid[data-card-layout="vertical"][data-card-size="auto"]{grid-template-columns:repeat(auto-fill,minmax(min(100%,11.5rem),1fr))!important;}
 }
