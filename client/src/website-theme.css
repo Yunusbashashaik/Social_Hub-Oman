@@ -403,10 +403,26 @@ body.rtl .home-main .hero-copy .hero-trust li {--trust-mask-dir:to left;}
   backdrop-filter:blur(9px);
   z-index:-1;
   pointer-events:none;
+  -webkit-mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 var(--trust-fade-start),rgba(0,0,0,.82) var(--trust-fade-middle),rgba(0,0,0,.22) 78%,transparent 100%);
   mask-image:linear-gradient(var(--trust-mask-dir),#000 0%,#000 var(--trust-fade-start),rgba(0,0,0,.82) var(--trust-fade-middle),rgba(0,0,0,.22) 78%,transparent 100%);
 }
+/* Desktop, tablet and mobile desktop-site all use the same elegant stacked
+   benefits. Preserve the existing compact three-column native-phone layout. */
+@media(min-width:601px) {
+  .home-main .hero-copy .hero-trust {
+    grid-template-columns:minmax(0,1fr);
+    gap:.5rem;
+  }
+  .home-main .hero-copy .hero-trust li {
+    width:100%;
+    max-width:100%;
+    padding:7px 6px;
+    overflow-wrap:anywhere;
+  }
+  .home-main .hero-copy .hero-trust-icon {width:30px;height:30px;}
+}
 /* On compact three-column cards, retain more glass underneath the centered text. */
-@media(max-width:600px), (min-width:981px) {
+@media(max-width:600px) {
   .home-main .hero-copy .hero-trust li {
     --trust-fade-start:50%;
     --trust-fade-middle:65%;
