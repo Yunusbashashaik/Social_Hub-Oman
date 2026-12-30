@@ -336,3 +336,34 @@ html[data-design-active]:is([data-design-palette-muted],[data-design-palette-aut
 html[data-design-active][data-design-palette-accent] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription:is([data-card-appearance="matched"],[data-card-appearance="website"]):not([data-card-tuned~="priceColor"]):not([data-card-price-color-mode="custom"]) .price-tag{color:var(--t-b)!important;}
 html[data-design-active][data-design-palette-accent] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription:is([data-card-appearance="matched"],[data-card-appearance="website"]) .service-icon-mark{border-color:var(--t-border)!important;box-shadow:0 0 14px color-mix(in srgb,var(--t-a) 25%,transparent)!important;}
 html[data-design-active][data-design-palette-accent] body :is(.home-main,.theme-preview-grid) .card.service-card.neon-subscription:is([data-card-appearance="matched"],[data-card-appearance="website"]):not([data-card-tuned~="buttonColor"]):not([data-card-button-color-mode="custom"]) .btn.btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){background:var(--t-cta)!important;color:#fff!important;border-color:var(--t-border)!important;}
+
+/* Countries share these controls but use two generations of admin polish
+   tokens; set both sets locally without recoloring the actual card previews. */
+html[data-design-admin-panel] body .admin-fs{
+ --polish-panel:var(--design-admin-panel)!important;--polish-panel2:color-mix(in srgb,var(--design-admin-panel) 88%,var(--t-text))!important;
+ --polish-border:color-mix(in srgb,var(--design-admin-panel) 55%,var(--t-a))!important;
+}
+html[data-design-admin-login-background] body .admin-login-modal{
+ --polish-panel:var(--design-admin-login-background)!important;--polish-panel2:color-mix(in srgb,var(--design-admin-login-background) 88%,var(--t-text))!important;
+}
+html[data-design-admin-accent] body :is(.admin-fs,.admin-login-modal,.admin-confirm-polish){
+ --polish-a:var(--design-admin-accent)!important;--polish-b:color-mix(in srgb,var(--design-admin-accent) 65%,var(--t-b))!important;
+ --polish-border:color-mix(in srgb,var(--design-admin-accent) 65%,var(--t-panel))!important;
+}
+html:is([data-design-admin-text],[data-design-admin-auto-ink]) body .admin-fs,
+html:is([data-design-admin-text],[data-design-login-auto-ink]) body .admin-login-modal,
+html[data-design-admin-text] body .admin-confirm-polish{
+ --polish-ink:var(--text)!important;--polish-muted:var(--muted)!important;
+}
+html[data-design-admin-about-background] body :is(.public-about-polish,.design-about-dialog,.public-about-modal){
+ --polish-panel:var(--design-admin-about-background)!important;--polish-panel2:color-mix(in srgb,var(--design-admin-about-background) 90%,var(--t-text))!important;
+}
+html:is([data-design-admin-about-text],[data-design-about-auto-ink]) body :is(.public-about-polish,.design-about-dialog,.public-about-modal){
+ --polish-ink:var(--text)!important;--polish-muted:color-mix(in srgb,var(--text) 80%,var(--polish-panel,var(--t-panel)))!important;
+}
+html[data-design-admin-complaint-background] body :is(.public-complaint-polish,.design-complaint-dialog,.public-complaint-modal,.complaint-page,.complaint-success-polish){
+ --polish-panel:var(--design-admin-complaint-background)!important;--polish-panel2:color-mix(in srgb,var(--design-admin-complaint-background) 90%,var(--t-text))!important;
+}
+html:is([data-design-admin-complaint-text],[data-design-complaint-auto-ink]) body :is(.public-complaint-polish,.design-complaint-dialog,.public-complaint-modal,.complaint-page,.complaint-success-polish){
+ --polish-ink:var(--text)!important;--polish-muted:var(--muted)!important;
+}
