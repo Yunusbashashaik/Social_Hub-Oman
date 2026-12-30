@@ -1,0 +1,138 @@
+/* The storefront and the admin use the same current ServiceCard design and
+   actual responsive wallpaper. No text, service logos or prices are filtered. */
+html body .home-main .card-frost-stage.catalog-band,
+html body .theme-preview-grid.card-frost-stage{
+  --card-stage-tint:56%;
+  --card-stage-top:58%;
+  background:
+    linear-gradient(180deg,color-mix(in srgb,var(--t-bg) var(--card-stage-top),transparent),color-mix(in srgb,var(--t-bg) var(--card-stage-tint),transparent)),
+    var(--wallpaper-image),var(--t-bg)!important;
+  background-size:auto,max(620px,100%) auto,auto!important;
+  background-position:center top!important;
+  background-repeat:no-repeat,repeat-y,no-repeat!important;
+}
+html:is([data-website-theme="clay"],[data-website-theme="editorial"]) body :is(.home-main .card-frost-stage.catalog-band,.theme-preview-grid.card-frost-stage){
+  --card-stage-tint:78%;
+  --card-stage-top:84%;
+}
+html body .theme-preview-grid.card-frost-stage{
+  padding:.65rem;
+  border:1px solid color-mix(in srgb,var(--t-border) 55%,transparent);
+  border-radius:18px;
+}
+html body .theme-preview-grid.card-frost-stage[data-card-layout="horizontal"]{grid-template-columns:1fr;}
+@media(max-width:380px){html body .theme-preview-grid.card-frost-stage{grid-template-columns:1fr;}}
+/* The explicit appearance attribute is supplied by the same React renderer
+   for live cards and preview cards; it outranks the obsolete brand painting
+   and root-only custom styles without altering the existing grid geometry. */
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]{
+  --frost-a:var(--t-a);
+  --frost-b:var(--t-b);
+  --frost-opacity:32%;
+  --frost-blur:21px;
+  --frost-price:var(--t-text);
+  --frost-radius:var(--t-radius,22px);
+  --frost-btn:var(--t-cta);
+  --frost-btn-ink:#fff;
+  --frost-btn-radius:var(--t-button,999px);
+  --neon:var(--frost-a);--liquid:var(--frost-a);--soft:var(--frost-b);
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--t-panel) var(--frost-opacity),transparent),
+    color-mix(in srgb,var(--t-surf) var(--frost-opacity),transparent) 54%,
+    color-mix(in srgb,var(--t-panel2) var(--frost-opacity),transparent))!important;
+  -webkit-backdrop-filter:blur(var(--frost-blur)) saturate(1.06)!important;
+  backdrop-filter:blur(var(--frost-blur)) saturate(1.06)!important;
+  border:1px solid color-mix(in srgb,var(--frost-a) 57%,transparent)!important;
+  border-radius:var(--frost-radius)!important;
+  box-shadow:inset 0 1px 1px #ffffff16,0 5px 16px #0004!important;
+  color:var(--t-text)!important;
+}
+html:not([data-website-theme]) body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]{
+  --frost-price:#b9e3ff;
+}
+html:is([data-website-theme="clay"],[data-website-theme="editorial"]) body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]{
+  --frost-opacity:48%;
+  box-shadow:inset 0 1px 1px #ffffff77,0 6px 19px #392d4420!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]::before,
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]::after{
+  display:none!important;animation:none!important;filter:none!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .card-atmosphere{
+  display:none!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] :is(.service-card-name,.price-tag){
+  color:var(--t-text)!important;text-shadow:none!important;filter:none!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .price-tag{
+  color:var(--frost-price)!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] :is(.service-card-type,.service-price-label,.service-price-meta){
+  color:var(--t-muted)!important;text-shadow:none!important;filter:none!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .service-icon-mark{
+  border-color:color-mix(in srgb,var(--frost-a) 52%,transparent)!important;
+  box-shadow:0 3px 8px #0003!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .service-icon-img{
+  filter:none!important;opacity:1!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .btn.btn-view-plans:not(:disabled):not([data-button-hover="liquid"]){
+  border:1px solid color-mix(in srgb,var(--frost-a) 65%,transparent)!important;
+  border-radius:var(--frost-btn-radius)!important;
+  background:var(--frost-btn)!important;color:var(--frost-btn-ink)!important;
+  box-shadow:inset 0 1px 0 #ffffff2b,0 3px 9px #0002!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout] .btn.btn-view-plans:disabled{
+  border:1px solid color-mix(in srgb,var(--t-muted) 40%,transparent)!important;
+  border-radius:var(--frost-btn-radius)!important;background:color-mix(in srgb,var(--t-panel) 52%,transparent)!important;
+  color:var(--t-muted)!important;box-shadow:none!important;
+}
+/* Independent legacy selections are re-rendered in modern glass rather than
+   losing the chosen palette, transparency, blur, intensity or button style. */
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout]{
+  --frost-a:var(--theme-card-primary);--frost-b:var(--theme-card-secondary);
+  --frost-opacity:var(--theme-card-frost-opacity);
+  --frost-blur:var(--theme-card-blur);
+  --frost-btn:linear-gradient(135deg,color-mix(in srgb,var(--theme-card-accent) 40%,#172c4b),color-mix(in srgb,var(--theme-card-secondary) 38%,#132239));
+  --frost-custom-top:color-mix(in srgb,var(--frost-a) var(--theme-card-brightness),var(--t-panel));
+  --frost-custom-bottom:color-mix(in srgb,var(--frost-b) var(--theme-card-brightness),var(--t-panel2));
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--frost-custom-top) var(--frost-opacity),transparent),
+    color-mix(in srgb,var(--t-surf) var(--frost-opacity),transparent) 60%,
+    color-mix(in srgb,var(--frost-custom-bottom) var(--frost-opacity),transparent))!important;
+}
+html:is([data-website-theme="clay"],[data-website-theme="editorial"]) body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout]{
+  --frost-opacity:var(--theme-card-frost-opacity);
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout]::before{
+  display:block!important;content:""!important;inset:0!important;width:100%!important;height:100%!important;
+  background:radial-gradient(ellipse at 8% 4%,color-mix(in srgb,var(--frost-a) var(--theme-card-brightness),transparent),transparent 64%),
+             radial-gradient(ellipse at 94% 96%,color-mix(in srgb,var(--frost-b) var(--theme-card-brightness),transparent),transparent 56%)!important;
+  opacity:calc(var(--theme-card-intensity) * .48)!important;
+  transform:none!important;translate:none!important;rotate:none!important;filter:none!important;box-shadow:none!important;
+  border:0!important;pointer-events:none!important;z-index:0!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout][data-card-motion="true"]::before{
+  animation:oman-frost-sheen var(--theme-card-duration) ease-in-out infinite alternate!important;
+}
+@keyframes oman-frost-sheen{from{opacity:calc(var(--theme-card-intensity)*.28)}to{opacity:calc(var(--theme-card-intensity)*.54)}}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout][data-card-glow="true"]{
+  box-shadow:inset 0 1px 1px #ffffff26,0 4px 13px #0003,0 0 calc(11px * var(--theme-card-glow)) color-mix(in srgb,var(--frost-a) 34%,transparent)!important;
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout][data-card-button="glass"]{
+  --frost-btn:color-mix(in srgb,var(--theme-card-accent) 12%,var(--t-panel));--frost-btn-ink:var(--t-text);
+}
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout][data-card-button="solid"]{
+  --frost-btn:color-mix(in srgb,var(--theme-card-accent) 43%,#0b203e);
+}
+@media(max-width:780px){
+  html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]{--frost-blur:12px;}
+  html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="independent"][data-card-theme][data-card-layout]{--frost-blur:min(var(--theme-card-blur),16px);}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]{--frost-opacity:80%;}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]::before{animation:none!important;}
+}

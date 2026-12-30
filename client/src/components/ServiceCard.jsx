@@ -29,10 +29,10 @@ function CardAtmosphere({ service }) {
   </svg>;
 }
 
-export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, preview = false }) {
+export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, appearanceWebsiteTheme, preview = false }) {
   const { settings } = useSettings();
   const theme = normalizeCardTheme(themeOverride ?? settings.cardTheme);
-  const { style: themeStyle, ...themeAttributes } = cardAppearance(theme);
+  const { style: themeStyle, ...themeAttributes } = cardAppearance(theme, appearanceWebsiteTheme ?? settings.websiteTheme);
   const [now, setNow] = useState(() => Date.now());
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =

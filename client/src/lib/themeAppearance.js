@@ -1,15 +1,24 @@
 import { CARD_THEMES, DEFAULT_CARD_THEME, normalizeCardTheme, normalizeFooterTheme, isOriginalTheme } from "@shared/themeCustomization.js";
 
 const geometry = new Set(["layout","sizeMode","width","height"]);
-export function cardAppearance(value) {
+export function cardVisualChanged(value, previous = DEFAULT_CARD_THEME) {
+  const next = normalizeCardTheme(value);
+  const before = normalizeCardTheme(previous);
+  return Object.keys(DEFAULT_CARD_THEME).some(key => !geometry.has(key) && next[key] !== before[key]);
+}
+export function cardAppearance(value, websiteTheme = {}) {
   const theme = normalizeCardTheme(value);
   const palette = CARD_THEMES.find(item => item.id === theme.theme).colors;
-  const changed = Object.keys(DEFAULT_CARD_THEME).some(key => !geometry.has(key) && theme[key] !== DEFAULT_CARD_THEME[key]);
+  const changed = cardVisualChanged(theme);
+  // An old Original override containing only the default visual values has the
+  // same appearance as the current Original site. Real custom choices stay intact.
+  const independent = websiteTheme.cardOverride === true && (changed || websiteTheme.theme !== "original");
   const accent = theme.color === "theme" ? theme.colorValue : "var(--brand)";
   const p1 = theme.theme === "original" ? accent : palette[0];
   const p2 = theme.theme === "original" ? accent : palette[1];
   return {
     "data-card-custom": String(changed), "data-card-theme": theme.theme,
+    "data-card-appearance": independent ? "independent" : "website",
     "data-card-layout": theme.layout, "data-card-size": theme.sizeMode,
     "data-card-motion": String(theme.animation), "data-card-glow": String(theme.glow),
     "data-card-hover": String(theme.hover), "data-card-button": theme.button,
@@ -23,6 +32,7 @@ export function cardAppearance(value) {
       "--theme-card-glow": theme.glowStrength / 100,
       "--theme-card-glow-radius": 3 + theme.glowStrength * 0.22 + "px",
       "--theme-card-transparency": (100-theme.transparency) / 500,
+      "--theme-card-frost-opacity": Math.round(42 - theme.transparency * .28) + "%",
     },
   };
 }

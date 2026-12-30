@@ -188,7 +188,7 @@ export default function HomePage({ lang, t }) {
         </div>
       </section>
 
-      <section className="catalog-band" id="services">
+      <section className="catalog-band card-frost-stage" id="services">
         <div className="container catalog">
           <div className="catalog-header">
             <h2>

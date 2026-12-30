@@ -11,6 +11,7 @@ import "./button-hover.css";
 import "./motion-enhancements.css";
 import "./website-theme.css";
 import "./admin-polish.css";
+import "./frosted-subscriptions.css";
 import "./website-entrance.css";
 
 createRoot(document.getElementById("root")).render(
