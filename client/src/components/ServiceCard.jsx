@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./subscription-glass.css";
 import "./theme-customization.css";
 import { useSettings } from "../context/SettingsContext.jsx";
@@ -29,11 +29,23 @@ function CardAtmosphere({ service }) {
   </svg>;
 }
 
+let glowObserver;
+function observeGlow(node) {
+  // One observer for all storefront/preview cards. A hidden or unsupported
+  // viewport never runs the animated perimeter.
+  if (typeof IntersectionObserver !== "function") return () => {};
+  glowObserver ||= new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.dataset.glowVisible=String(entry.isIntersecting);
+  },{threshold:0.01});
+  glowObserver.observe(node);
+  return () => {glowObserver.unobserve(node);delete node.dataset.glowVisible;};
+}
 export default function ServiceCard({ service, lang, t, onViewPlans, themeOverride, appearanceWebsiteTheme, preview = false }) {
   const { settings } = useSettings();
   const theme = normalizeCardTheme(themeOverride ?? settings.cardTheme);
   const { style: themeStyle, ...themeAttributes } = cardAppearance(theme, appearanceWebsiteTheme ?? settings.websiteTheme);
   const [now, setNow] = useState(() => Date.now());
+  const cardElement=useRef(null);
   const name = lang === "ar" ? service.nameAr : service.nameEn;
   const type =
     lang === "ar"
@@ -55,7 +67,14 @@ export default function ServiceCard({ service, lang, t, onViewPlans, themeOverri
     return () => clearInterval(id);
   }, [service.id, service.offerExpiresAt]);
 
-  if (isExpiredOffer(service, now)) return null;
+  const expired=isExpiredOffer(service, now);
+  const edgeEnabled=theme.glow&&theme.glowStrength>0;
+  useEffect(()=>{
+    if(!edgeEnabled||expired||!cardElement.current)return undefined;
+    return observeGlow(cardElement.current);
+  },[edgeEnabled,expired]);
+
+  if (expired) return null;
   const stacked = service.popular || theme.layout === "horizontal";
   const statusBadge = offer ? (
     <OfferBadge service={service} t={t} lang={lang} inline={Boolean(stacked)} />
@@ -70,12 +89,14 @@ export default function ServiceCard({ service, lang, t, onViewPlans, themeOverri
 
   return (
     <article
+      ref={cardElement}
       className={`card service-card neon-subscription${oos ? " service-card--oos" : ""}${offer ? " service-card--offer" : ""}`}
       id={preview ? undefined : service.id}
       {...themeAttributes}
       style={{ ...themeStyle, "--brand": service.accent || "#168bff" }}
     >
       <CardAtmosphere service={service} />
+      {edgeEnabled&&<span className="card-edge-glow" aria-hidden="true"/>}
       {stacked && (service.popular || statusBadge) ? (
         <div className="service-badge-stack">
           {service.popular && <span className="service-popular-badge">🔥 {t.popularBadge}</span>}

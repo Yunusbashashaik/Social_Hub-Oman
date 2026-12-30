@@ -1,14 +1,15 @@
 import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useState } from "react";
 import {
-  CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
+  CARD_THEMES, FOOTER_THEMES, CARD_GLOW_STYLES, CARD_METRIC_RANGES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
   normalizeCardTheme, normalizeFooterTheme,
 } from "@shared/themeCustomization.js";
 import { DEFAULT_BUTTON_HOVER, normalizeButtonHover } from "@shared/buttonHover.js";
 import ButtonHoverSettings from "./ButtonHoverSettings.jsx";
 import WebsiteThemeSettings from "./WebsiteThemeSettings.jsx";
 import { DEFAULT_WEBSITE_THEME, normalizeWebsiteTheme } from "@shared/websiteTheme.js";
-import { isExpiredOffer } from "@shared/offers.js";
+import { isActiveOffer, isExpiredOffer } from "@shared/offers.js";
+import { isOutOfStock } from "../data/catalog.js";
 import { cardGridAppearance, cardVisualChanged, footerAppearance } from "../lib/themeAppearance.js";
 import ServiceCard from "./ServiceCard.jsx";
 import FooterAtmosphere from "./FooterAtmosphere.jsx";
@@ -24,6 +25,10 @@ const sizeModes = [["auto","Original auto size","الحجم الأصلي الت�
 const modes = [["brand","Brand-specific","لون العلامة التجارية"],["theme","Theme colour","لون التصميم"]];
 const buttons = [["glass","Glass","زجاجي"],["gradient","Gradient","متدرج"],["solid","Solid","لون ثابت"]];
 const opts = themes => themes.map(({id,en,ar})=>[id,en,ar]);
+const colorModes=[["theme","Theme colour","لون التصميم"],["custom","Custom colour","لون مخصص"]];
+const fitModes=[["theme","Theme default","افتراضي"],["contain","Contain (show complete image)","احتواء"],["cover","Cover (fill image)","تغطية"]];
+const alignmentModes=[["theme","Theme default","افتراضي"],["left","Left","يسار"],["center","Center","وسط"],["right","Right","يمين"]];
+const metric=(key,en,ar,unit="px")=>[key,en,ar,"metric",...CARD_METRIC_RANGES[key],unit];
 const cardFields = [
   ["theme","Background theme","تصميم الخلفية","select",opts(CARD_THEMES)],
   ["layout","Card layout","اتجاه البطاقة","select",layouts],
@@ -37,11 +42,49 @@ const cardFields = [
   ["blur","Background blur","ضبابية الخلفية","range",0,30,"px"],
   ["glow","Border glow","توهج الحدود","toggle"],
   ["glowStrength","Glow intensity","شدة التوهج","range",0,100,"%"],
+  ["glowStyle","Rounded border glow style","أسلوب توهج الحافة","select",opts(CARD_GLOW_STYLES)],
+  ["glowColorMode","Border glow colour mode","نمط لون توهج الحافة","select",colorModes],
+  ["glowColor","Custom border glow colour","لون توهج الحافة","color"],
+  ["glowSpeed","Border glow speed","سرعة توهج الحافة","select",speeds],
   ["color","Colour mode","نمط اللون","select",modes],
   ["colorValue","Custom theme colour","لون مخصص","color"],
   ["transparency","Glass transparency","شفافية الزجاج","range",0,100,"%"],
   ["hover","Hover animation","حركة عند المرور","toggle"],
   ["button","Button style","نمط الزر","select",buttons],
+  metric("cardRadius","Card corner radius","استدارة البطاقة"),
+  metric("cardBorderWidth","Card border width","عرض حافة البطاقة"),
+  metric("cardPadding","Card padding","حشوة البطاقة"),
+  metric("cardGapX","Horizontal card gap","المسافة الأفقية"),
+  metric("cardGapY","Vertical card gap","المسافة الرأسية"),
+  metric("cardShadowStrength","Card shadow strength","شدة ظل البطاقة","%"),
+  metric("imageSize","Service image size","حجم صورة الخدمة"),
+  metric("imageRadius","Image corner radius","استدارة الصورة"),
+  ["imageFit","Image fit","ملاءمة الصورة","select",fitModes],
+  metric("imageBackgroundOpacity","Image background opacity","عتامة خلفية الصورة","%"),
+  ["textAlign","Text alignment","محاذاة النص","select",alignmentModes],
+  metric("titleSize","Service title font size","حجم عنوان الخدمة"),
+  metric("descriptionSize","Card subtitle font size","حجم وصف البطاقة"),
+  metric("priceSize","Price font size","حجم السعر"),
+  ["textColorMode","Text colour mode","نمط لون النص","select",colorModes],
+  ["textColor","Custom text colour","لون النص المخصص","color"],
+  ["priceColorMode","Price colour mode","نمط لون السعر","select",colorModes],
+  ["priceColor","Custom price colour","لون السعر المخصص","color"],
+  metric("buttonRadius","Button corner radius","استدارة الزر"),
+  metric("buttonHeight","Minimum button height","ارتفاع الزر"),
+  metric("buttonFontSize","Button font size","حجم نص الزر"),
+  ["buttonColorMode","Button colour mode","نمط لون الزر","select",colorModes],
+  ["buttonColor","Custom button colour","لون الزر المخصص","color"],
+  metric("badgeRadius","Badge corner radius","استدارة الشارة"),
+  metric("badgeFontSize","Badge font size","حجم نص الشارة"),
+];
+const cardGroups=[
+  {id:"surface",icon:"palette",en:"Background & glass",ar:"الخلفية والزجاج",keys:["theme","animation","speed","intensity","brightness","blur","color","colorValue","transparency","hover"]},
+  {id:"layout",icon:"grid",en:"Layout, size & spacing",ar:"التخطيط والحجم والمسافات",keys:["layout","sizeMode","width","height","cardRadius","cardBorderWidth","cardPadding","cardGapX","cardGapY","cardShadowStrength"]},
+  {id:"glow",icon:"sparkles",en:"Rounded border glow",ar:"توهج الحواف المستديرة",keys:["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]},
+  {id:"image",icon:"image",en:"Service image",ar:"صورة الخدمة",keys:["imageSize","imageRadius","imageFit","imageBackgroundOpacity"]},
+  {id:"text",icon:"file",en:"Text & pricing",ar:"النص والأسعار",keys:["textAlign","titleSize","descriptionSize","priceSize","textColorMode","textColor","priceColorMode","priceColor"]},
+  {id:"button",icon:"bolt",en:"View Plans button",ar:"زر عرض الخطط",keys:["button","buttonRadius","buttonHeight","buttonFontSize","buttonColorMode","buttonColor"]},
+  {id:"badge",icon:"tag",en:"Popular, offer & status badges",ar:"شارات العروض والشهرة والحالة",keys:["badgeRadius","badgeFontSize"]},
 ];
 const footerFields = [
   ["theme","Footer animation theme","تصميم حركة التذييل","select",opts(FOOTER_THEMES)],
@@ -71,14 +114,27 @@ function NumberField({value,onChange,min,max,disabled,id}) {
     }} />;
 }
 
+function MetricField({value,id,min,max,unit,lang,disabled,onChange}) {
+  const [text,setText]=useState(String(value));
+  useEffect(()=>{setText(String(value));},[value]);
+  const valid=raw=>raw!==""&&Number.isInteger(Number(raw))&&(Number(raw)===0||Number(raw)>=min&&Number(raw)<=max);
+  return <div className="card-metric-control">
+    <input id={id} type="number" min="0" max={max} step="1" inputMode="numeric" value={text} disabled={disabled}
+      onChange={e=>{const raw=e.target.value;setText(raw);if(valid(raw))onChange(Number(raw));}}
+      onBlur={()=>{const n=Number(text);const next=text===""||!Number.isFinite(n)?value:n===0?0:Math.max(min,Math.min(max,Math.round(n)));setText(String(next));if(next!==value)onChange(next);}}/>
+    <button type="button" className="btn btn-ghost card-metric-default" disabled={disabled||value===0} onClick={()=>{setText("0");onChange(0);}}>{choose(lang,"Default","افتراضي")}</button>
+    <small className="theme-hint">{value===0?choose(lang,"Theme default (0)","افتراضي (٠)"):`${value} ${unit}`} · {min}–{max}{unit}</small>
+  </div>;
+}
 function Field({field,section,value,change,lang,disabled,quick=false}) {
   const [key,en,ar,type,...args]=field;
   const id=`theme-${section}-${quick?"quick-":""}${key}`;
   const label=choose(lang,en,ar);
-  const iconName=type==="color"?"palette":type==="toggle"?"bolt":type==="range"?"sliders":type==="number"?"grid":"sliders";
+  const iconName=type==="color"?"palette":type==="toggle"?"bolt":type==="range"?"sliders":type==="number"||type==="metric"?"grid":"sliders";
   const input=type==="select" ? <select id={id} value={value} onChange={e=>change(key,e.target.value)} disabled={disabled}>
     {args[0].map(([v,english,arabic])=><option key={v} value={v}>{choose(lang,english,arabic)}</option>)}
   </select> : type==="number" ? <NumberField id={id} value={value} onChange={v=>change(key,v)} min={args[0]} max={args[1]} disabled={disabled}/> :
+    type==="metric" ? <MetricField id={id} value={value} onChange={v=>change(key,v)} min={args[0]} max={args[1]} unit={args[2]} lang={lang} disabled={disabled}/> :
     type==="toggle" ? <div className="theme-toggle"><input id={id} type="checkbox" checked={value} disabled={disabled} onChange={e=>change(key,e.target.checked)} /><span>{value?choose(lang,"ON","تشغيل"):choose(lang,"OFF","إيقاف")}</span></div> :
     type==="range" ? <div className="theme-range"><input id={id} type="range" min={args[0]} max={args[1]} step="1" value={value} disabled={disabled} onChange={e=>change(key,Number(e.target.value))}/><output htmlFor={id}>{value}{args[2]}</output></div> :
     <div className="theme-color"><input id={id} type="color" value={value} disabled={disabled} onChange={e=>change(key,e.target.value)}/><output htmlFor={id}>{value.toUpperCase()}</output></div>;
@@ -104,7 +160,9 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   const [buttonHover,setButtonHover]=useState(()=>normalizeButtonHover(settings.buttonHover));
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const samples=services.filter(service=>!isExpiredOffer(service)).slice(0,2);
+  const eligible=services.filter(service=>!isExpiredOffer(service));
+  const badgeSample=eligible.find(service=>service.id!==eligible[0]?.id&&(service.popular||isActiveOffer(service)||isOutOfStock(service)));
+  const samples=[eligible[0],badgeSample||eligible[1]].filter(Boolean);
   const activeSite=tab==="websiteTheme";
   const activeCard=tab==="cardTheme";
   const activeHover=tab==="buttonHover";
@@ -117,6 +175,9 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       }
       return {...old,[key]:value,...(["width","height"].includes(key)?{sizeMode:"custom"}:{})};
     });
+  }
+  function resetCardGroup(keys){
+    setCard(old=>({...old,...Object.fromEntries(keys.map(key=>[key,DEFAULT_CARD_THEME[key]]))}));
   }
   function changeFooter(key,value) {
     setFooter(old=>{
@@ -168,11 +229,18 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       onSave={()=>persist({buttonHover})} onReset={()=>persist({buttonHover:DEFAULT_BUTTON_HOVER})}/> : <div className="theme-settings-grid">
       <div className="theme-panel">
         <h2>{activeCard?choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك"):choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</h2>
-        {(activeCard||savedSite.theme!=="original")&&<p className="theme-hint">{choose(lang,"The live card preview uses the current website design. Saving changed visual settings activates its independent override; saving unchanged settings or only dimensions preserves matching. Reset returns this section to the selected website theme.","تستخدم المعاينة الحية تصميم الموقع الحالي. حفظ التغييرات المرئية يفعل التخصيص المستقل؛ حفظ الإعدادات دون تغيير أو تغيير الأبعاد فقط يحافظ على التصميم. إعادة الضبط تعيد تصميم الموقع المحدد.")}</p>}
-        <div className="theme-control-list">
-          {(activeCard?cardFields:footerFields).map(field=><Field key={field[0]} field={field} section={tab} value={(activeCard?card:footer)[field[0]]}
-            change={activeCard?changeCard:changeFooter} lang={lang} disabled={busy}/>)}
-        </div>
+        {(activeCard||savedSite.theme!=="original")&&<p className="theme-hint">{activeCard?choose(lang,"Background style changes activate the independent card theme. Glow, layout, images, text, button dimensions/colour and badges apply to the current design. Numeric 0 uses the theme default. Reset Cards restores everything; group resets update the draft until saved.","تفعّل تغييرات الخلفية تصميم البطاقة المستقل. يطبق التوهج والتخطيط والصور والنص والأزرار والشارات على التصميم الحالي. الصفر يعني افتراضي التصميم. إعادة ضبط البطاقات تعيد الكل؛ إعادة المجموعة تحتاج إلى الحفظ."):choose(lang,"Saving styling changes enables the separate footer theme. Reset restores matching.","حفظ التغييرات يفعل التخصيص المستقل للتذييل. إعادة الضبط تعيد المطابقة.")}</p>}
+        {activeCard?<div className="card-settings-groups">{cardGroups.map(group=><details className="card-settings-group" key={group.id} data-card-settings-group={group.id} open={["surface","glow"].includes(group.id)}>
+          <summary><UiIcon name={group.icon} className="admin-polish-icon"/><span>{choose(lang,group.en,group.ar)}</span><UiIcon name="chevron" className="card-group-chevron"/></summary>
+          <div className="card-group-body"><div className="theme-control-list">
+            {group.keys.map(key=>{const field=cardFields.find(item=>item[0]===key);const colorMode={glowColor:"glowColorMode",textColor:"textColorMode",priceColor:"priceColorMode",buttonColor:"buttonColorMode"}[key];return <Field key={key} field={field} section={tab} value={card[key]} change={changeCard} lang={lang} disabled={busy||Boolean(colorMode&&card[colorMode]!=="custom")}/>})}
+          </div>
+          {group.id==="text"&&<p className="theme-hint">{choose(lang,"Subtitle size changes the short text on each subscription card; the full description stays in View Plans.","يتغير حجم الوصف المختصر فقط؛ يبقى الوصف الكامل في عرض الخطط.")}</p>}
+          <button className="btn btn-ghost" type="button" disabled={busy} onClick={()=>resetCardGroup(group.keys)}><UiIcon name="refresh" className="admin-polish-icon"/>{choose(lang,"Reset this group","إعادة ضبط هذه المجموعة")}</button>
+          </div>
+        </details>)}</div>:<div className="theme-control-list">
+          {footerFields.map(field=><Field key={field[0]} field={field} section={tab} value={footer[field[0]]} change={changeFooter} lang={lang} disabled={busy}/>)}
+        </div>}
         <div className="theme-actions">
           <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}><UiIcon name="refresh" className="admin-polish-icon"/>{activeCard?choose(lang,"Reset Cards","إعادة ضبط البطاقات"):choose(lang,"Reset Footer","إعادة ضبط التذييل")}</button>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={save}><UiIcon name="save" className="admin-polish-icon"/>{busy?t.adminWorking:choose(lang,"Save & Apply","حفظ وتطبيق")}</button>
