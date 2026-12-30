@@ -1,3 +1,4 @@
+import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../context/SettingsContext.jsx";
@@ -248,6 +249,7 @@ export default function ComplaintForm({ t }) {
   };
 
   const onSubmit = async (e) => {
+    if(websiteThemePreview){e.preventDefault();return;}
     e.preventDefault();
     setError("");
 

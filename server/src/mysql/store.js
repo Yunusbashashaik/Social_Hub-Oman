@@ -1,3 +1,4 @@
+import { isWebsiteDesign,normalizeWebsiteDesign } from "../../../shared/websiteDesign.js";
 import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import fs from 'node:fs/promises';
@@ -150,13 +151,14 @@ export async function saveService(db, id, input, current = null, imageBlob) {
   return getService(db, id);
 }
 export async function getSettings(db) {
-  const [rows] = await db.query('SELECT `key`, value FROM settings');
+  const [rows] = await db.query("SELECT `key`, value FROM settings WHERE `key` NOT LIKE 'designAsset:%'");
   const settings = structuredClone(DEFAULT_SETTINGS);
   for (const row of rows) if (Object.hasOwn(settings, row.key)) {
     try { settings[row.key] = JSON.parse(row.value); } catch { settings[row.key] = row.value; }
   }
   settings.seasonal = normalizeSeasonalSettings(settings.seasonal);
   settings.buttonHover = normalizeButtonHover(settings.buttonHover);
+  settings.websiteDesign = normalizeWebsiteDesign(settings.websiteDesign);
   settings.websiteTheme = normalizeWebsiteTheme(settings.websiteTheme);
   for (const key of ['cardTheme', 'footerTheme']) settings[key] = normalizeThemeSettings(key, settings[key]);
   return settings;
@@ -164,6 +166,7 @@ export async function getSettings(db) {
 export function validateSettings(input) {
   const out = {};
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (input[key] !== undefined) out[key] = input[key];
+  if(out.websiteDesign!==undefined){if(!isWebsiteDesign(out.websiteDesign))bad("Invalid website design settings.");out.websiteDesign=normalizeWebsiteDesign(out.websiteDesign);}
   if (out.websiteTheme !== undefined && !isWebsiteTheme(out.websiteTheme)) bad("Invalid website theme settings.");
   if (out.buttonHover !== undefined && !isButtonHover(out.buttonHover)) bad("Invalid button hover effect.");
   if (out.seasonal !== undefined) {

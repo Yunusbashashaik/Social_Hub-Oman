@@ -1,3 +1,4 @@
+import { referencedDesignAssetKeys, validatedDesignAssetRecord } from "../mysql/designAssets.js";
 import { normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { normalizeButtonHover } from "../../../shared/buttonHover.js";
 import fs from "fs";
@@ -141,6 +142,14 @@ function bestExistingInDir(dir) {
   return best;
 }
 
+function snapshotDesignAssets(settings){
+  const next={...settings};
+  for(const key of referencedDesignAssetKeys(settings.websiteDesign)){
+    const record=validatedDesignAssetRecord(key,source?.getSetting?.(key));
+    if(record)next[key]=record;
+  }
+  return next;
+}
 export function buildAdminStatePayload(state = {}) {
   return {
     version: 1,
@@ -149,11 +158,11 @@ export function buildAdminStatePayload(state = {}) {
     services: Array.isArray(state.services) ? state.services : serializeServices(),
     settings:
       state.settings && typeof state.settings === "object"
-        ? state.settings
-        : {
+        ? snapshotDesignAssets(state.settings)
+        : snapshotDesignAssets({
             ...(source?.getAllSettings?.() || {}),
             catalogSeeded: source?.getSetting?.("catalogSeeded") === true,
-          },
+          }),
   };
 }
 

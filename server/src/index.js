@@ -1,3 +1,7 @@
+import { registerDesignAssetStorageRoutes } from "./mysql/designAssets.js";
+import { requireAdmin } from "./middleware/auth.js";
+import { getSetting,setSetting } from "./models/Settings.js";
+import { persistAdminState } from "./db/persist.js";
 import { getAllSettings } from "./models/Settings.js";
 import { sendStorefront } from "./storefront.js";
 import { listPublicServices } from "./models/Service.js";
@@ -41,6 +45,7 @@ app.use("/api/uploads", express.static(getUploadsDir()));
 app.use("/api/services", servicesRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/admin", adminRouter);
+registerDesignAssetStorageRoutes(app,{read:getSetting,write:(key,value)=>{if(!getSetting(key))setSetting(key,value);persistAdminState();}},requireAdmin);
 app.use("/api/complaints", complaintRouter);
 
 const clientDist = path.join(__dirname, "..", "..", "client", "dist");

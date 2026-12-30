@@ -13,6 +13,8 @@ import "./website-theme.css";
 import "./admin-polish.css";
 import "./frosted-subscriptions.css";
 import "./website-entrance.css";
+import "./advanced-website-design.css";
+import "./advanced-design-editor.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

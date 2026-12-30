@@ -1,3 +1,4 @@
+import AdvancedWebsiteDesign from "./AdvancedWebsiteDesign.jsx";
 import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useState } from "react";
 import {
@@ -150,7 +151,7 @@ function Swatches({themes,selected,onSelect,lang,disabled}) {
   </div>;
 }
 
-export default function ThemeCustomization({settings,services,t,lang,onSave}) {
+export default function ThemeCustomization({settings,services,t,lang,onSave,onUploadDesignAsset}) {
   const [tab,setTab]=useState("websiteTheme");
   const [siteTheme,setSiteTheme]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
   const [savedSite,setSavedSite]=useState(()=>normalizeWebsiteTheme(settings.websiteTheme));
@@ -164,6 +165,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   const badgeSample=eligible.find(service=>service.id!==eligible[0]?.id&&(service.popular||isActiveOffer(service)||isOutOfStock(service)));
   const samples=[eligible[0],badgeSample||eligible[1]].filter(Boolean);
   const activeSite=tab==="websiteTheme";
+  const activeAdvanced=tab==="advancedDesign";
   const activeCard=tab==="cardTheme";
   const activeHover=tab==="buttonHover";
   function changeCard(key,value) {
@@ -202,6 +204,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
         if(patch.websiteTheme.theme!==undefined)setSiteTheme(next);
         else setSiteTheme(old=>({...old,...patch.websiteTheme}));
       }
+      return saved;
     } catch(e) {setError(e.message || choose(lang,"Unable to save settings","تعذر حفظ الإعدادات"));}
     finally {setBusy(false);}
   }
@@ -214,7 +217,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   return <section className="oman-theme-editor" aria-label={t.adminThemeTitle}>
     <div className="theme-topline">
       <p>{choose(lang,"Customize the whole website, cards, footer animation and button effects independently.","خصص تصميم البطاقات وحركة التذييل بشكل مستقل.")}</p>
-      <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}><UiIcon name="refresh" className="admin-polish-icon"/>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
+      {!activeAdvanced&&<button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}><UiIcon name="refresh" className="admin-polish-icon"/>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>}
     </div>
     <p className="theme-hint">{choose(lang,"Reset applies the default for that section immediately. Other settings save only when you press Save & Apply.","تعيد إعادة الضبط التصميم الأصلي فوراً. تحفظ الإعدادات الأخرى عند الضغط على حفظ وتطبيق.")}</p>
     <div className="theme-tabs">
@@ -222,9 +225,10 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}><UiIcon name="card" className="admin-polish-icon"/>{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}><UiIcon name="footer" className="admin-polish-icon"/>{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
       <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}><UiIcon name="sparkles" className="admin-polish-icon"/>{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeAdvanced} onClick={()=>setTab("advancedDesign")}><UiIcon name="palette"/> {choose(lang,"Advanced Website Customization","تخصيص الموقع المتقدم")}</button>
     </div>
     {error&&<p className="error-text" role="alert">{error}</p>}
-    {activeSite ? <WebsiteThemeSettings value={siteTheme} onChange={setSiteTheme} lang={lang} busy={busy} t={t}
+    {activeAdvanced ? <AdvancedWebsiteDesign settings={settings} lang={lang} t={t} onSave={persist} onUploadDesignAsset={onUploadDesignAsset} onOpenTab={setTab}/> : activeSite ? <WebsiteThemeSettings value={siteTheme} onChange={setSiteTheme} lang={lang} busy={busy} t={t}
       onSave={()=>persist({websiteTheme:siteTheme})} onReset={()=>persist({websiteTheme:{...DEFAULT_WEBSITE_THEME}})}/> : activeHover ? <ButtonHoverSettings value={buttonHover} setValue={setButtonHover} lang={lang} busy={busy} t={t}
       onSave={()=>persist({buttonHover})} onReset={()=>persist({buttonHover:DEFAULT_BUTTON_HOVER})}/> : <div className="theme-settings-grid">
       <div className="theme-panel">

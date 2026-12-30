@@ -1,3 +1,5 @@
+import { isWebsiteDesign, normalizeWebsiteDesign } from "../../../shared/websiteDesign.js";
+import { validatedDesignAssetRecord } from "../mysql/designAssets.js";
 import { isWebsiteTheme, normalizeWebsiteTheme } from "../../../shared/websiteTheme.js";
 import { isButtonHover, normalizeButtonHover } from "../../../shared/buttonHover.js";
 import { isThemeSettings, normalizeThemeSettings } from "../../../shared/themeCustomization.js";
@@ -37,6 +39,7 @@ export function setSetting(key, value) {
 
 export function getAllSettings() {
   return {
+    websiteDesign: normalizeWebsiteDesign(getSetting("websiteDesign")),
     seasonal: normalizeSeasonalSettings(getSetting("seasonal")),
     cardTheme: normalizeThemeSettings("cardTheme", getSetting("cardTheme")),
     footerTheme: normalizeThemeSettings("footerTheme", getSetting("footerTheme")),
@@ -56,6 +59,7 @@ export function getAllSettings() {
 }
 
 export function updateSettings(patch = {}) {
+  if (patch.websiteDesign !== undefined && !isWebsiteDesign(patch.websiteDesign)) throw new Error("Invalid website design settings");
   if (patch.websiteTheme !== undefined && !isWebsiteTheme(patch.websiteTheme)) throw new Error("Invalid website theme settings");
   if (patch.buttonHover !== undefined && !isButtonHover(patch.buttonHover)) throw new Error("Invalid button hover effect");
   for (const key of ["cardTheme", "footerTheme"]) {
@@ -111,6 +115,7 @@ export function updateSettings(patch = {}) {
   }
 
   if (patch.buttonHover !== undefined) setSetting("buttonHover", patch.buttonHover);
+  if (patch.websiteDesign !== undefined) setSetting("websiteDesign",normalizeWebsiteDesign(patch.websiteDesign));
   if (patch.websiteTheme !== undefined) setSetting("websiteTheme", normalizeWebsiteTheme(patch.websiteTheme, getSetting("websiteTheme")));
   const saved = getAllSettings();
   persistAdminState();
@@ -126,8 +131,10 @@ export function replaceAllSettings(settings) {
   const next = { ...DEFAULT_SETTINGS, ...settings };
   for (const key of ["cardTheme", "footerTheme"]) next[key] = normalizeThemeSettings(key, settings[key], getSetting(key));
   next.buttonHover = normalizeButtonHover(settings.buttonHover ?? getSetting("buttonHover"));
+  next.websiteDesign = normalizeWebsiteDesign(settings.websiteDesign ?? getSetting("websiteDesign"));
   next.websiteTheme = normalizeWebsiteTheme(settings.websiteTheme, getSetting("websiteTheme"));
   for (const [key, value] of Object.entries(next)) {
+    if(key.startsWith("designAsset:")){if(!getSetting(key)&&validatedDesignAssetRecord(key,value))setSetting(key,value);continue;}
     setSetting(key, value);
   }
   persistAdminState();

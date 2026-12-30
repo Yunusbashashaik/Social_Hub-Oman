@@ -1,3 +1,5 @@
+import { publicWebsiteDesign } from "../../../shared/websiteDesign.js";
+import { registerDesignAssetRoutes, includeDesignAssets, restoreDesignAssets } from "./designAssets.js";
 import { sendStorefront } from "../storefront.js";
 import { migrateOnce } from './migrate.js';
 import express from 'express';
@@ -49,6 +51,7 @@ export async function importState(pool, snapshot, restorePreview = false) {
     }
     for (const service of snapshot.services) await saveService(db, service.id, service, null,
       service.imageBase64 ? Buffer.from(service.imageBase64, 'base64') : null);
+    await restoreDesignAssets(db,snapshot.settings);
     await putSettings(db, snapshot.settings);
     await db.execute('INSERT INTO settings (`key`,value) VALUES (?,?) ON DUPLICATE KEY UPDATE value=VALUES(value)', ['catalogSeeded', 'true']);
   });
@@ -109,6 +112,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
         (req.method === 'POST' && req.path === '/admin/catalog-backup')) return next();
     res.status(409).json({ error: 'Preview setup only allows a one-time catalog restore.' });
   });
+  registerDesignAssetRoutes(app,pool);
   app.get('/api/admin/me', (_req, res) => res.json({ ok: true, role: 'admin' }));
   // Public catalog metadata only: fetch uploaded images separately through the existing image endpoint.
   const publicServices = async () => {
@@ -121,7 +125,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
   };
   app.get('/api/services', wrap(async (_req, res) => res.json({ services: await publicServices() })));
   app.get('/api/admin/services', wrap(async (_req, res) => res.json({ services: await listServices(pool) })));
-  app.get('/api/settings', wrap(async (_req, res) => res.json({ settings: await getSettings(pool) })));
+  app.get('/api/settings', wrap(async (_req, res) => {const settings=await getSettings(pool);res.json({settings:{...settings,websiteDesign:publicWebsiteDesign(settings.websiteDesign)}});}));
   app.get('/api/admin/settings', wrap(async (_req, res) => res.json({ settings: { ...await getSettings(pool), complaintManagement: true } })));
   app.put('/api/admin/settings', wrap(async (req, res) => res.json({ settings: { ...await transaction(pool, db => putSettings(db, req.body)), complaintManagement: true } })));
   const save = create => wrap(async (req, res) => {
@@ -174,7 +178,7 @@ export async function createApp(pool, dataDir, restorePreview = false) {
     const [rows] = await pool.query('SELECT id,image_blob FROM services');
     const blobs = new Map(rows.map(r => [r.id, r.image_blob]));
     for (const service of services) { delete service.imageSrc; service.imageBase64 = blobs.get(service.id)?.toString('base64'); }
-    res.attachment('admin-state.json').json({ store: 'socialhubomr', version: 1, savedAt: new Date().toISOString(), services, settings: await getSettings(pool) });
+    res.attachment('admin-state.json').json({ store: 'socialhubomr', version: 1, savedAt: new Date().toISOString(), services, settings: await includeDesignAssets(pool,await getSettings(pool)) });
   }));
   const backup = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
   app.post('/api/admin/catalog-backup', backup.single('snapshot'), wrap(async (req, res) => {

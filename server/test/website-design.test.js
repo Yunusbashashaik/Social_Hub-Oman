@@ -1,0 +1,33 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import express from "express";
+import request from "supertest";
+import {DEFAULT_WEBSITE_DESIGN,normalizeWebsiteDesign,isWebsiteDesign,publicWebsiteDesign,designSnapshotFromSettings} from "../../shared/websiteDesign.js";
+import {putSettings,getSettings,validateSettings} from "../src/mysql/store.js";
+import {registerDesignAssetStorageRoutes,referencedDesignAssetKeys} from "../src/mysql/designAssets.js";
+test("advanced design validates, persists, and keeps profile/previous history private",async()=>{
+ const rows=new Map();
+ const db={query:async()=>[[...rows].map(([key,value])=>({key,value}))],execute:async(_sql,[key,value])=>{rows.set(key,value);return[{}];}};
+ const base=normalizeWebsiteDesign(DEFAULT_WEBSITE_DESIGN);
+ const overrides={...base.overrides,palette:{...base.overrides.palette,primary:"#123456"},header:{...base.overrides.header,nameEn:"Fixture brand"}};
+ const previous=designSnapshotFromSettings({websiteDesign:base});
+ const design=normalizeWebsiteDesign({...base,overrides,profiles:[{id:"fixture-1",name:"Private profile",design:designSnapshotFromSettings({websiteDesign:{overrides}})}],activeProfileId:"fixture-1",previous});
+ assert.ok(isWebsiteDesign(design));
+ await putSettings(db,{websiteDesign:design});
+ assert.deepEqual((await getSettings(db)).websiteDesign,design);
+ await putSettings(db,{buttonHover:"existing"});
+ assert.deepEqual((await getSettings(db)).websiteDesign,design);
+ const pub=publicWebsiteDesign(design);assert.deepEqual(pub.overrides,overrides);assert.deepEqual(pub.profiles,[]);assert.equal(pub.previous,null);
+ assert.throws(()=>validateSettings({websiteDesign:{...base,overrides:{...base.overrides,palette:{...base.overrides.palette,primary:"url(evil)"}}}}),/Invalid website design/);
+});
+test("authorized design uploads validate raster type and content, are immutable and public image-only",async()=>{
+ const app=express(),rows=new Map();
+ registerDesignAssetStorageRoutes(app,{read:key=>rows.get(key),write:(key,value)=>rows.set(key,value)},(req,res,next)=>req.headers.authorization==="Bearer fixture"?next():res.sendStatus(401));
+ const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j43sAAAAASUVORK5CYII=","base64");
+ await request(app).post("/api/admin/design-assets").attach("image",png,{filename:"pixel.png",contentType:"image/png"}).expect(401);
+ await request(app).post("/api/admin/design-assets").set("Authorization","Bearer fixture").attach("image",Buffer.from("<svg/>"),{filename:"bad.png",contentType:"image/png"}).expect(400);
+ const result=await request(app).post("/api/admin/design-assets").set("Authorization","Bearer fixture").attach("image",png,{filename:"pixel.png",contentType:"image/png"}).expect(201);
+ await request(app).get(result.body.url).expect("Content-Type",/image\/png/).expect("Cache-Control",/immutable/).expect(200);
+ const other=await request(app).post("/api/admin/design-assets").set("Authorization","Bearer fixture").attach("image",png,{filename:"pixel.png",contentType:"image/png"}).expect(201);assert.equal(result.body.url,other.body.url);assert.equal(rows.size,1);
+ assert.equal(referencedDesignAssetKeys(normalizeWebsiteDesign({overrides:{palette:{wallpaper:result.body.url}}})).length,1);
+});

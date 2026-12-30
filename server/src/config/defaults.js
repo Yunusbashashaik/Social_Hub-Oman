@@ -1,3 +1,4 @@
+import { DEFAULT_WEBSITE_DESIGN } from "../../../shared/websiteDesign.js";
 import { DEFAULT_WEBSITE_THEME } from "../../../shared/websiteTheme.js";
 import { DEFAULT_BUTTON_HOVER } from "../../../shared/buttonHover.js";
 import { DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME } from "../../../shared/themeCustomization.js";
@@ -5,6 +6,7 @@ import { DEFAULT_SEASONAL } from "../../../shared/seasonal.js";
 /** Default site settings seeded into the database on first run. */
 
 export const DEFAULT_SETTINGS = {
+  websiteDesign: structuredClone(DEFAULT_WEBSITE_DESIGN),
   seasonal: { ...DEFAULT_SEASONAL },
   cardTheme: { ...DEFAULT_CARD_THEME },
   footerTheme: { ...DEFAULT_FOOTER_THEME },
