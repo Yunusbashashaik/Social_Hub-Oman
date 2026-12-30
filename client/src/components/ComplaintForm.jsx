@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../context/SettingsContext.jsx";
 
@@ -321,8 +322,8 @@ export default function ComplaintForm({ t }) {
     <>
       <form className="complaint-form" onSubmit={onSubmit} noValidate>
         <label>
-          <span>
-            {t.fullName}
+          <span className="polish-label">
+            <UiIcon name="person" className="admin-polish-icon"/>{t.fullName}
             <RequiredMark />
           </span>
           <input
@@ -335,8 +336,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.phone}
+          <span className="polish-label">
+            <UiIcon name="phone" className="admin-polish-icon"/>{t.phone}
             <RequiredMark />
           </span>
           <input
@@ -351,8 +352,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.subject}
+          <span className="polish-label">
+            <UiIcon name="file" className="admin-polish-icon"/>{t.subject}
             <RequiredMark />
           </span>
           <input
@@ -364,8 +365,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.details}
+          <span className="polish-label">
+            <UiIcon name="message" className="admin-polish-icon"/>{t.details}
             <RequiredMark />
           </span>
           <textarea
@@ -377,8 +378,8 @@ export default function ComplaintForm({ t }) {
           />
         </label>
         <label>
-          <span>
-            {t.screenshot}
+          <span className="polish-label">
+            <UiIcon name="image" className="admin-polish-icon"/>{t.screenshot}
             <RequiredMark />
           </span>
           <span ref={fileSlotRef}>
@@ -399,13 +400,13 @@ export default function ComplaintForm({ t }) {
           </p>
         ) : null}
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? t.complaintSending || t.submit : t.submit}
+          <UiIcon name="send" className="admin-polish-icon"/>{submitting ? t.complaintSending || t.submit : t.submit}
         </button>
       </form>
       {success ? (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
-          <div className="modal">
-            <h3>{t.successTitle}</h3>
+          <div className="modal complaint-success-polish">
+            <span className="public-panel-emblem"><UiIcon name="check"/></span><h3>{t.successTitle}</h3>
             <p>{t.successBody}</p>
             <button
               type="button"

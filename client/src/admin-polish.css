@@ -1,0 +1,178 @@
+/* Oman administration and public help panels share the selected storefront's
+   palette without changing any authentication, settings, or form logic. */
+html body :is(.admin-fs,.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish,.complaint-page,.complaint-success-polish){
+  --text:var(--t-text)!important;--muted:var(--t-muted)!important;
+  --border:var(--t-border)!important;--border-strong:var(--t-a)!important;
+  --accent:var(--t-a)!important;--accent-hover:var(--t-a)!important;
+  --accent-soft:color-mix(in srgb,var(--t-a) 18%,transparent)!important;
+  --glass:var(--t-panel)!important;--glass-strong:var(--t-panel2)!important;
+  --bg:var(--t-bg)!important;
+  --polish-surface:linear-gradient(145deg,color-mix(in srgb,var(--t-a) 12%,var(--t-panel)),var(--t-panel2));
+  --polish-field:color-mix(in srgb,var(--t-surf) 92%,var(--t-panel));
+  --polish-ink:color-mix(in srgb,var(--t-a) 62%,var(--t-text));
+  --polish-shadow:0 12px 36px #0003,inset 0 1px 0 #ffffff24;
+  --polish-line:color-mix(in srgb,var(--t-a) 40%,var(--t-panel));
+  color:var(--t-text)!important;
+}
+html:is([data-website-theme="clay"],[data-website-theme="editorial"]) body :is(.admin-fs,.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish,.complaint-page,.complaint-success-polish){
+  --polish-ink:color-mix(in srgb,var(--t-a) 52%,var(--t-text));
+  --polish-shadow:0 9px 28px #3a263b1c,inset 0 1px 0 #ffffffb0;
+}
+.admin-polish-icon{width:1.15em;height:1.15em;flex:none;vertical-align:middle;}
+.polish-label{display:inline-flex;align-items:center;gap:.5rem;min-width:0;flex-wrap:wrap;font-weight:650;}
+.polish-label>.admin-polish-icon{color:var(--polish-ink,var(--t-a));}
+html body .admin-fs{
+  background:radial-gradient(ellipse at 7% 0%,color-mix(in srgb,var(--t-a) 16%,transparent),transparent 52%),radial-gradient(ellipse at 92% 34%,color-mix(in srgb,var(--t-b) 14%,transparent),transparent 47%),var(--t-bg)!important;
+  animation:oman-admin-screen-in .34s ease-out both;
+}
+@keyframes oman-admin-screen-in{from{opacity:.65;transform:translateY(12px)}to{opacity:1;transform:none}}
+html body .admin-fs .admin-fs-header{
+  background:var(--polish-surface)!important;border-bottom:1px solid var(--polish-line);
+  padding:clamp(.55rem,1.5vw,1rem) clamp(.6rem,3vw,2rem);
+  box-shadow:0 6px 24px #0002;z-index:1;
+}
+.admin-fs-header h1,.admin-back-btn{display:flex;align-items:center;justify-content:center;gap:.45rem;color:var(--text)!important;}
+.admin-fs-header h1{font-size:clamp(.95rem,2vw,1.3rem);min-width:0;overflow-wrap:anywhere;}
+.admin-fs-header h1 .admin-polish-icon{color:var(--polish-ink);}
+.admin-back-btn{border:1px solid var(--polish-line);background:var(--polish-field);border-radius:14px;padding:.6rem .85rem;text-align:start;}
+.admin-fs-header .glass-modal-close{flex:none;}
+.admin-fs-body{padding:clamp(.8rem,2.5vw,2rem) clamp(.6rem,4vw,3rem) 4rem;}
+.admin-fs .admin-dashboard{max-width:1080px;margin:0 auto;text-align:start;justify-items:stretch;gap:1.2rem;}
+.admin-fs .admin-dashboard>.admin-lead{background:var(--polish-surface);border:1px solid var(--polish-line);border-radius:22px;padding:1.1rem 1.3rem;margin:0;box-shadow:var(--polish-shadow);color:var(--muted);}
+.admin-fs .admin-dashboard-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:clamp(.65rem,2vw,1.15rem);}
+html body .admin-fs .admin-dashboard-actions .admin-dash-card,
+html body .admin-fs .admin-edit-section-btn{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;
+  min-width:0;min-height:96px;height:100%;width:100%;padding:clamp(.7rem,2vw,1.2rem);text-align:start;
+  border:1px solid var(--polish-line)!important;border-radius:22px!important;background:var(--polish-surface)!important;
+  color:var(--text)!important;box-shadow:var(--polish-shadow)!important;font-size:clamp(.84rem,1.4vw,1.05rem);
+  font-weight:750;white-space:normal;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.admin-tile-icon,.admin-section-emblem,.public-panel-emblem{
+  display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:17px;
+  border:1px solid var(--polish-line);color:var(--polish-ink);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--t-a) 23%,var(--t-panel)),color-mix(in srgb,var(--t-b) 15%,var(--t-panel2)));
+  box-shadow:inset 0 1px 1px #ffffff44,0 3px 10px #0001;
+}
+.admin-tile-icon .ui-icon,.admin-section-emblem .ui-icon,.public-panel-emblem .ui-icon{width:25px;height:25px;}
+.admin-tile-arrow{width:18px;height:18px;flex:none;color:var(--polish-ink);}
+.admin-tile-label{min-width:0;overflow-wrap:anywhere;}
+.admin-fs .admin-dash-card:nth-child(-n+2) .admin-tile-icon{background:var(--t-cta);color:#fff;border-color:var(--t-border);}
+html body .admin-fs :is(.admin-dash-card,.admin-edit-section-btn):not(:disabled):is(:hover,:focus-visible){border-color:var(--t-a)!important;transform:translateY(-3px);box-shadow:var(--polish-shadow),0 0 0 2px color-mix(in srgb,var(--t-a) 28%,transparent)!important;filter:none;}
+.admin-fs .admin-edit-sections--wide{width:min(100%,760px);grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;}
+html body .admin-fs :is(.admin-editor,.theme-panel,.admin-complaint-card){
+  background:var(--polish-surface)!important;color:var(--text)!important;border:1px solid var(--polish-line)!important;border-radius:22px!important;box-shadow:var(--polish-shadow)!important;min-width:0;
+}
+html body .admin-fs .admin-editor{padding:clamp(.85rem,2.5vw,1.6rem);gap:1rem;}
+.admin-fs .seasonal-editor{width:min(100%,720px);margin:0 auto;}
+.admin-section-emblem{margin:0 auto .2rem;}
+.admin-fs .admin-owner-block{background:var(--polish-field);border-color:var(--polish-line);border-radius:18px;}
+html body .admin-fs .admin-service-btn{background:var(--polish-surface);border:1px solid var(--polish-line);color:var(--text);box-shadow:none;backdrop-filter:none;}
+html body .admin-fs .admin-service-btn:is(.active,:hover){border-color:var(--t-a);background:color-mix(in srgb,var(--t-a) 20%,var(--t-panel));}
+.admin-fs .admin-service-btn small,.admin-fs .admin-hint,.admin-fs .theme-hint,.admin-fs .theme-topline p,.admin-fs .theme-panel p{color:var(--muted);}
+.admin-fs .theme-panel :is(h2,h3),.admin-fs .theme-control,.admin-fs .theme-quick-label,.admin-fs .theme-quick-size label,.admin-fs .theme-control output{color:var(--text);}
+.admin-fs .theme-control{border-color:var(--polish-line);}
+html body .admin-fs :is(.theme-swatch,.website-theme-choice,.button-hover-choice){background:var(--polish-field);color:var(--text);border-color:var(--polish-line);border-radius:15px;}
+.admin-fs .website-theme-choice>span:last-child,.admin-fs .button-hover-choice small{color:var(--muted);}
+html body .admin-fs :is(.theme-swatch,.website-theme-choice,.button-hover-choice)[aria-pressed="true"]{background:color-mix(in srgb,var(--t-a) 22%,var(--t-panel));border-color:var(--t-a);outline:2px solid var(--t-a);outline-offset:1px;}
+.admin-fs .theme-tabs .btn[aria-pressed="true"]{outline-color:var(--t-a);}
+html body :is(.admin-fs,.admin-login-modal,.public-complaint-polish,.complaint-page) :is(input,textarea,select):not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="hidden"]){
+  width:100%;min-width:0;max-width:100%;color:var(--text)!important;background:var(--polish-field)!important;
+  border:1px solid var(--polish-line)!important;border-radius:14px!important;padding:.72rem .85rem;box-shadow:inset 0 1px 2px #0001;backdrop-filter:none;
+}
+html body :is(.admin-fs,.admin-login-modal,.public-complaint-polish,.complaint-page) :is(input,textarea,select):focus-visible{
+  outline:2px solid var(--t-a);outline-offset:2px;
+}
+html body .admin-fs :is(input[type="range"],input[type="checkbox"]){accent-color:var(--t-a);}
+html body :is(.admin-fs,.admin-login-modal,.public-complaint-polish,.complaint-page) input::file-selector-button{
+  border:1px solid var(--polish-line);border-radius:9px;background:var(--polish-surface);color:var(--text);padding:.5rem .7rem;margin-inline-end:.6rem;cursor:pointer;font:inherit;
+}
+/* Do not change artwork, sample card/hover previews or the selected liquid effect. */
+html body :is(.admin-fs,.admin-login-modal,.admin-confirm-polish,.public-complaint-polish,.complaint-page,.complaint-success-polish) .btn:not(.admin-dash-card):not(.btn-danger):not(.theme-preview-grid *):not(.button-hover-preview *):not([data-button-hover="liquid"]){
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--t-border)!important;border-radius:14px!important;
+  background:var(--t-cta)!important;color:#fff!important;box-shadow:0 5px 14px #0002;font-weight:700;min-height:42px;
+}
+html body :is(.admin-fs,.admin-login-modal,.admin-confirm-polish) .btn.btn-ghost:not(.admin-dash-card):not(.button-hover-preview *):not([data-button-hover="liquid"]){
+  background:var(--polish-surface)!important;color:var(--text)!important;border-color:var(--polish-line)!important;
+}
+.admin-fs .btn-danger{display:inline-flex;align-items:center;gap:.45rem;border-radius:14px;}
+.admin-fs .admin-form-actions{gap:.65rem;}
+.admin-fs .admin-complaints-polish{max-width:980px;margin:0 auto;}
+.admin-fs .admin-complaint-card{display:grid;gap:.75rem;margin:1rem 0;padding:1.25rem;}
+.admin-fs .admin-complaint-card :is(h3,p){margin:0;}
+.admin-fs .admin-complaint-card label{display:grid;gap:.35rem;}
+.admin-fs .admin-toast{background:var(--polish-surface);border:1px solid var(--t-a);color:var(--text);display:flex;align-items:center;gap:.55rem;}
+/* Login has its own lightweight one-time reveal and a small logo orbit. */
+html body :is(.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish){
+  background:var(--polish-surface)!important;border:1px solid var(--polish-line)!important;border-radius:28px!important;
+  color:var(--text)!important;box-shadow:var(--polish-shadow),0 20px 68px #0004!important;
+}
+html body .admin-login-modal{width:min(460px,calc(100vw - 28px));padding:clamp(1rem,3.5vw,1.65rem);animation:oman-polish-reveal .45s cubic-bezier(.18,.8,.3,1) both;}
+@keyframes oman-polish-reveal{from{opacity:.25;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}
+html body :is(.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish) .glass-modal-header h2{color:var(--text)!important;}
+html body :is(.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish) .glass-modal-close{
+  background:var(--polish-field)!important;border-color:var(--polish-line)!important;color:var(--text)!important;border-radius:50%!important;
+}
+html body :is(.admin-login-modal,.admin-confirm-polish,.public-about-polish,.public-complaint-polish) .glass-modal-shine{display:none;}
+.admin-login-modal .admin-login-form{gap:1.1rem;padding:.5rem 0 .1rem;}
+.admin-login-modal .admin-lead{color:var(--muted);}
+.admin-login-form .admin-login-mark{
+  position:relative;width:93px;height:93px;margin:.6rem auto .3rem;border-radius:50%;
+  background:var(--polish-field);border:2px solid var(--polish-line);color:var(--polish-ink);isolation:isolate;
+}
+.admin-login-mark::before{content:"";position:absolute;inset:-6px;border-radius:50%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent,var(--t-a),var(--t-b),transparent 70%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);animation:oman-admin-logo-orbit 6s linear infinite;}
+@keyframes oman-admin-logo-orbit{to{transform:rotate(360deg)}}
+.admin-login-logo{width:83px;height:83px;border-radius:50%;object-fit:cover;}
+.admin-login-lock{position:absolute;inset-inline-end:-7px;bottom:-3px;display:grid;place-items:center;width:34px;height:34px;border-radius:13px;background:var(--t-cta);color:#fff;border:1px solid var(--t-border);box-shadow:0 4px 14px #0004;}
+.admin-login-mark .admin-login-lock svg{width:20px;height:20px;}
+/* Public About and Complaint dialogs/pages retain the real content and forms. */
+html body .public-about-polish{width:min(640px,calc(100vw - 28px));}
+.public-about-polish .public-about-hero{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:1rem;border-radius:20px;border:1px solid var(--polish-line);background:var(--polish-field);margin-bottom:1rem;}
+.public-about-logo{min-width:0;}
+.public-about-logo .brand-mark-wrap{width:62px;height:62px;}
+.public-about-logo :is(.brand-wordmark,.brand-wordmark span){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;background:none!important;text-shadow:none!important;}
+.public-about-intro{padding:.25rem .1rem;color:var(--text)!important;}
+.public-about-owner{display:flex;gap:.75rem;align-items:center;padding:1rem;border:1px solid var(--polish-line);border-radius:18px;background:var(--polish-field);margin-bottom:1rem;}
+.public-about-owner>.ui-icon{width:28px;height:28px;color:var(--polish-ink);flex:none;}
+.public-about-owner .owner-block{padding:0;margin:0;border:0;background:none;min-width:0;overflow-wrap:anywhere;}
+.public-about-owner :is(.owner-block-label,.modal-owners){color:var(--text)!important;}
+.public-about-polish .social-links{justify-content:center;gap:.6rem;margin-top:1rem;}
+.public-about-polish .social-link{border:1px solid var(--polish-line)!important;background:var(--polish-field)!important;box-shadow:var(--polish-shadow);border-radius:14px;width:44px;height:44px;}
+html body .public-complaint-polish{width:min(760px,calc(100vw - 20px));}
+.public-complaint-intro{display:flex;align-items:center;gap:.8rem;padding:.85rem;border:1px solid var(--polish-line);border-radius:18px;background:var(--polish-field);margin-bottom:1rem;}
+.public-complaint-intro .complaint-modal-lead{margin:0!important;color:var(--text)!important;text-align:start;min-width:0;}
+html body :is(.public-complaint-polish,.complaint-page) .complaint-form{
+  width:100%;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;
+  padding:clamp(.8rem,2vw,1.3rem);border:1px solid var(--polish-line)!important;border-radius:22px!important;
+  background:var(--polish-surface)!important;box-shadow:var(--polish-shadow)!important;backdrop-filter:none;color:var(--text)!important;
+}
+:is(.public-complaint-polish,.complaint-page) .complaint-form> :nth-child(n+3){grid-column:1/-1;}
+:is(.public-complaint-polish,.complaint-page) .complaint-form :is(label,.field-hint){color:var(--text)!important;min-width:0;}
+:is(.public-complaint-polish,.complaint-page) .complaint-form .field-hint{color:var(--muted)!important;}
+.complaint-page>.complaint-section>.public-panel-emblem{margin:.5rem auto 1rem;}
+.complaint-page .complaint-back a{display:inline-flex;align-items:center;gap:.4rem;color:var(--text);text-decoration:none;}
+html body .complaint-success-polish{background:var(--polish-surface);border:1px solid var(--polish-line);border-radius:22px;}
+.complaint-success-polish .public-panel-emblem{margin:0 auto .5rem;}
+body.rtl :is(.admin-tile-arrow,.admin-back-btn .admin-polish-icon,.complaint-back .admin-polish-icon){transform:scaleX(-1);}
+@media(max-width:780px){
+  .admin-fs .admin-dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+  html body .admin-fs :is(.admin-dash-card,.admin-edit-section-btn){grid-template-columns:auto 1fr;gap:.55rem;min-height:88px;border-radius:18px!important;}
+  .admin-fs .admin-tile-arrow{display:none;}
+  .admin-tile-icon{width:40px;height:40px;border-radius:13px;}
+  .admin-tile-icon .ui-icon{width:22px;height:22px;}
+  .admin-fs-header h1>.admin-polish-icon{display:none;}
+  .admin-fs-header .btn,.admin-back-btn{min-height:40px;white-space:normal;font-size:.77rem;padding:.35rem .5rem;}
+  html body :is(.public-complaint-polish,.complaint-page) .complaint-form{grid-template-columns:1fr;}
+}
+@media(max-width:430px){
+  .admin-fs .admin-edit-sections--wide{grid-template-columns:1fr;}
+  html body .admin-fs .admin-dashboard-actions .admin-dash-card{grid-template-columns:1fr;justify-items:start;min-height:104px;}
+  .admin-fs-header-actions{gap:.3rem;}
+  .admin-fs-header .btn .admin-polish-icon,.admin-back-btn .admin-polish-icon{width:.95em;height:.95em;}
+  .public-about-logo .brand-mark-wrap{width:46px;height:46px;}
+  .public-about-hero .public-panel-emblem{width:38px;height:38px;}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .admin-fs,html body .admin-login-modal,.admin-login-mark::before{animation:none!important;}
+  html body .admin-fs :is(.admin-dash-card,.admin-edit-section-btn){transition:none!important;transform:none!important;}
+}

@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import GlassModal from "./GlassModal.jsx";
 import {
@@ -50,6 +51,10 @@ const EDIT_SECTIONS = [
   { id: "contact", labelKey: "adminEditContact" },
   { id: "about", labelKey: "adminEditAbout" },
 ];
+
+const editIcons = {services:"edit", email:"mail", contact:"phone", about:"info"};
+const viewIcons = {dashboard:"grid", add:"plus", "edit-menu":"edit", "edit-services":"edit", seasons:"season", themes:"palette", complaints:"message", "edit-email":"mail", "edit-contact":"phone", "edit-about":"info"};
+function TileContent({icon,children}) { return <><span className="admin-tile-icon"><UiIcon name={icon}/></span><span className="admin-tile-label">{children}</span><UiIcon name="chevron" className="admin-tile-arrow"/></>; }
 
 const SOCIAL_LABELS = {
   whatsapp: "socialWhatsApp",
@@ -627,16 +632,12 @@ export default function AdminPanel({ open, onClose, t }) {
           ) : (
             <form className="admin-login-form" onSubmit={onLogin}>
               <div className="admin-login-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path
-                    fill="currentColor"
-                    d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"
-                  />
-                </svg>
+                <img src={`${import.meta.env.BASE_URL}logo.jpg`} alt="" className="admin-login-logo"/>
+                <span className="admin-login-lock"><UiIcon name="shield"/></span>
               </div>
               <p className="admin-lead">{t.adminLoginLead}</p>
               <label>
-                {t.adminUsername}
+                <span className="polish-label"><UiIcon name="person" className="admin-polish-icon"/>{t.adminUsername}</span>
                 <input
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -645,7 +646,7 @@ export default function AdminPanel({ open, onClose, t }) {
                 />
               </label>
               <label>
-                {t.adminPassword}
+                <span className="polish-label"><UiIcon name="lock" className="admin-polish-icon"/>{t.adminPassword}</span>
                 <input
                   type="password"
                   value={password}
@@ -656,7 +657,7 @@ export default function AdminPanel({ open, onClose, t }) {
               </label>
               {error ? <p className="error-text">{error}</p> : null}
               <button type="submit" className="btn btn-primary" disabled={busy}>
-                {busy ? t.adminWorking : t.adminSignIn}
+                <UiIcon name="shield" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminSignIn}
               </button>
             </form>
           )}
@@ -672,15 +673,15 @@ export default function AdminPanel({ open, onClose, t }) {
                   backTarget === "dashboard" ? goDashboard() : setView(backTarget)
                 }
               >
-                ← {t.adminBack}
+                <UiIcon name="back" className="admin-polish-icon"/>{t.adminBack}
               </button>
             ) : (
               <span className="admin-fs-spacer" />
             )}
-            <h1 id="admin-fs-title">{screenTitle}</h1>
+            <h1 id="admin-fs-title"><UiIcon name={viewIcons[view] || "grid"} className="admin-polish-icon"/>{screenTitle}</h1>
             <div className="admin-fs-header-actions">
               <button type="button" className="btn btn-ghost" onClick={logout}>
-                {t.adminLogout}
+                <UiIcon name="logout" className="admin-polish-icon"/>{t.adminLogout}
               </button>
               <button
                 type="button"
@@ -714,6 +715,7 @@ export default function AdminPanel({ open, onClose, t }) {
             {view === "complaints" && <ComplaintManager ar={document.documentElement.lang === "ar"} token={token} onBack={goDashboard} />}
             {view === "seasons" && seasonal && (
               <form onSubmit={saveSeasons} className="admin-editor seasonal-editor">
+                <div className="admin-section-emblem"><UiIcon name="season"/></div>
                 {error && <p className="error-text" role="alert">{error}</p>}
                 {[
                   ["season", t.adminSeasonLabel, t.seasonNames],
@@ -722,36 +724,32 @@ export default function AdminPanel({ open, onClose, t }) {
                   ["size", t.adminSizeLabel, t.seasonSizeNames],
                   ["density", t.adminDensityLabel, t.seasonDensityNames],
                 ].map(([key, label, options]) => (
-                  <label key={key}>{label}
-                    <select value={String(seasonal[key])} disabled={busy} onChange={e =>
+                  <label key={key}><span className="polish-label"><UiIcon name={({season:"season",enabled:"sparkles",speed:"clock",size:"grid",density:"sliders"})[key]} className="admin-polish-icon"/>{label}</span>
+                    <select aria-label={label} value={String(seasonal[key])} disabled={busy} onChange={e =>
                       setSeasonal({ ...seasonal, [key]: key === "enabled" ? e.target.value === "true" : e.target.value })}>
                       {Object.entries(options).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                     </select>
                   </label>
                 ))}
-                <button className="btn btn-primary" disabled={busy} type="submit">{t.adminSave}</button>
+                <button className="btn btn-primary" disabled={busy} type="submit"><UiIcon name="save" className="admin-polish-icon"/>{t.adminSave}</button>
               </form>
             )}
             {view === "dashboard" ? (
               <div className="admin-dashboard">
                 <p className="admin-lead">{t.adminDashboardLead}</p>
                 <div className="admin-dashboard-actions">
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}>{t.adminSeasonalTitle}</button>
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("themes")} disabled={!settingsDraft}>{t.adminThemeTitle}</button>
-                  {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}>{t.navComplaint}</button>}
-                  <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}>
-                    {t.adminAddServices}
-                  </button>
-                  <button type="button" className="btn btn-ghost admin-dash-card" onClick={openEditMenu}>
-                    {t.adminEditServicesBtn}
-                  </button>
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={openAdd}><TileContent icon="plus">{t.adminAddServices}</TileContent></button>
+                  <button type="button" className="btn btn-ghost admin-dash-card" onClick={openEditMenu}><TileContent icon="edit">{t.adminEditServicesBtn}</TileContent></button>
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("seasons")} disabled={!seasonal}><TileContent icon="season">{t.adminSeasonalTitle}</TileContent></button>
+                  <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("themes")} disabled={!settingsDraft}><TileContent icon="palette">{t.adminThemeTitle}</TileContent></button>
+                  {hasComplaints && <button type="button" className="btn btn-primary admin-dash-card" onClick={() => setView("complaints")}><TileContent icon="message">{t.navComplaint}</TileContent></button>}
                   <button
                     type="button"
                     className="btn btn-ghost admin-dash-card"
                     onClick={onExportCatalog}
                     disabled={busy}
                   >
-                    {t.adminExportCatalog}
+                    <TileContent icon="download">{t.adminExportCatalog}</TileContent>
                   </button>
                   <button
                     type="button"
@@ -759,7 +757,7 @@ export default function AdminPanel({ open, onClose, t }) {
                     onClick={() => importInputRef.current?.click()}
                     disabled={busy}
                   >
-                    {t.adminImportCatalog}
+                    <TileContent icon="upload">{t.adminImportCatalog}</TileContent>
                   </button>
                   <input
                     ref={importInputRef}
@@ -784,7 +782,7 @@ export default function AdminPanel({ open, onClose, t }) {
                     onClick={() => selectEditSection(section.id)}
                     disabled={busy}
                   >
-                    {t[section.labelKey]}
+                    <TileContent icon={editIcons[section.id]}>{t[section.labelKey]}</TileContent>
                   </button>
                 ))}
               </div>
@@ -880,14 +878,14 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost"
                     onClick={() => setView("edit-menu")}
                   >
-                    {t.adminCancel}
+                    <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
                   </button>
                 </div>
               </form>
@@ -934,14 +932,14 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost"
                     onClick={() => setView("edit-menu")}
                   >
-                    {t.adminCancel}
+                    <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
                   </button>
                 </div>
               </form>
@@ -1012,14 +1010,14 @@ export default function AdminPanel({ open, onClose, t }) {
                 {error ? <p className="error-text">{error}</p> : null}
                 <div className="admin-form-actions">
                   <button type="submit" className="btn btn-primary" disabled={busy}>
-                    {busy ? t.adminWorking : t.adminSave}
+                    <UiIcon name="save" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminSave}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost"
                     onClick={() => setView("edit-menu")}
                   >
-                    {t.adminCancel}
+                    <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
                   </button>
                 </div>
               </form>
@@ -1027,7 +1025,7 @@ export default function AdminPanel({ open, onClose, t }) {
           </div>
 
           {toast ? (
-            <div className="admin-toast" role="status">
+            <div className="admin-toast" role="status"><UiIcon name="check" className="admin-polish-icon"/>
               {toast}
             </div>
           ) : null}
@@ -1037,16 +1035,17 @@ export default function AdminPanel({ open, onClose, t }) {
       {confirmContact ? (
         <GlassModal
           elevated
+          className="admin-confirm-polish"
           title={t.adminConfirmContactTitle}
           onClose={() => setConfirmContact(false)}
         >
           <p className="modal-prose">{t.adminConfirmContactBody}</p>
           <div className="admin-form-actions">
             <button type="button" className="btn btn-primary" disabled={busy} onClick={confirmSaveContact}>
-              {busy ? t.adminWorking : t.adminConfirm}
+              <UiIcon name="check" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminConfirm}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmContact(false)}>
-              {t.adminCancel}
+              <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
             </button>
           </div>
         </GlassModal>
@@ -1055,16 +1054,17 @@ export default function AdminPanel({ open, onClose, t }) {
       {confirmEmail ? (
         <GlassModal
           elevated
+          className="admin-confirm-polish"
           title={t.adminConfirmEmailTitle}
           onClose={() => setConfirmEmail(false)}
         >
           <p className="modal-prose">{t.adminConfirmEmailBody}</p>
           <div className="admin-form-actions">
             <button type="button" className="btn btn-primary" disabled={busy} onClick={persistEmail}>
-              {busy ? t.adminWorking : t.adminConfirm}
+              <UiIcon name="check" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminConfirm}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmEmail(false)}>
-              {t.adminCancel}
+              <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
             </button>
           </div>
         </GlassModal>
@@ -1073,6 +1073,7 @@ export default function AdminPanel({ open, onClose, t }) {
       {confirmDelete ? (
         <GlassModal
           elevated
+          className="admin-confirm-polish"
           title={t.adminConfirmDeleteTitle}
           onClose={() => setConfirmDelete(false)}
         >
@@ -1084,10 +1085,10 @@ export default function AdminPanel({ open, onClose, t }) {
           </p>
           <div className="admin-form-actions">
             <button type="button" className="btn btn-danger" disabled={busy} onClick={confirmDeleteService}>
-              {busy ? t.adminWorking : t.adminConfirm}
+              <UiIcon name="check" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminConfirm}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(false)}>
-              {t.adminCancel}
+              <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
             </button>
           </div>
         </GlassModal>
@@ -1116,7 +1117,7 @@ function ServiceForm({
   return (
     <form className="admin-editor admin-editor--wide" onSubmit={onSubmit}>
       <label>
-        {t.adminImageUpload}
+        <span className="polish-label"><UiIcon name="image" className="admin-polish-icon"/>{t.adminImageUpload}</span>
         <input
           type="file"
           accept=".jpg,.jpeg,image/jpeg"
@@ -1138,7 +1139,7 @@ function ServiceForm({
           onClick={() => onTranslate("name")}
           disabled={disabled || Boolean(translating) || !draft.nameEn.trim()}
         >
-          {translating === "name" ? t.adminTranslating : t.adminTranslate}
+          <UiIcon name="globe" className="admin-polish-icon"/>{translating === "name" ? t.adminTranslating : t.adminTranslate}
         </button>
       </div>
       <label className="admin-sr-only" htmlFor="admin-name-en">
@@ -1152,7 +1153,7 @@ function ServiceForm({
         disabled={disabled}
       />
       <label>
-        {t.adminNameAr}
+        <span className="polish-label"><UiIcon name="file" className="admin-polish-icon"/>{t.adminNameAr}</span>
         <input
           value={draft.nameAr}
           onChange={(e) => setDraft((d) => ({ ...d, nameAr: e.target.value }))}
@@ -1168,7 +1169,7 @@ function ServiceForm({
           onClick={() => onTranslate("desc")}
           disabled={disabled || Boolean(translating) || !draft.descriptionEn.trim()}
         >
-          {translating === "desc" ? t.adminTranslating : t.adminTranslate}
+          <UiIcon name="globe" className="admin-polish-icon"/>{translating === "desc" ? t.adminTranslating : t.adminTranslate}
         </button>
       </div>
       <label className="admin-sr-only" htmlFor="admin-desc-en">
@@ -1184,7 +1185,7 @@ function ServiceForm({
         disabled={disabled}
       />
       <label>
-        {t.adminDescAr}
+        <span className="polish-label"><UiIcon name="message" className="admin-polish-icon"/>{t.adminDescAr}</span>
         <textarea
           value={draft.descriptionAr}
           onChange={(e) =>
@@ -1205,7 +1206,7 @@ function ServiceForm({
         <small className="admin-hint">{t.adminPopularHint}</small>
       </label>
       <label>
-        {t.adminOfferType}
+        <span className="polish-label"><UiIcon name="tag" className="admin-polish-icon"/>{t.adminOfferType}</span>
         <select
           value={draft.offerType || "none"}
           onChange={(e) =>
@@ -1225,7 +1226,7 @@ function ServiceForm({
       </label>
       {draft.offerType && draft.offerType !== "none" ? (
         <label>
-          {t.adminOfferExpires}
+          <span className="polish-label"><UiIcon name="clock" className="admin-polish-icon"/>{t.adminOfferExpires}</span>
           <input
             type="datetime-local"
             value={draft.offerExpiresAt || ""}
@@ -1239,7 +1240,7 @@ function ServiceForm({
       ) : null}
       <div className="admin-price-row">
         <label>
-          {t.adminPriceMonth}
+          <span className="polish-label"><UiIcon name="clock" className="admin-polish-icon"/>{t.adminPriceMonth}</span>
           <input
             type="number"
             min="0"
@@ -1256,7 +1257,7 @@ function ServiceForm({
           />
         </label>
         <label>
-          {t.adminPriceYear}
+          <span className="polish-label"><UiIcon name="clock" className="admin-polish-icon"/>{t.adminPriceYear}</span>
           <input
             type="number"
             min="0"
@@ -1278,10 +1279,10 @@ function ServiceForm({
       {error ? <p className="error-text">{error}</p> : null}
       <div className="admin-form-actions">
         <button type="submit" className="btn btn-primary" disabled={busy || disabled}>
-          {busy ? t.adminWorking : t.adminSave}
+          <UiIcon name="save" className="admin-polish-icon"/>{busy ? t.adminWorking : t.adminSave}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          {t.adminCancel}
+          <UiIcon name="cancel" className="admin-polish-icon"/>{t.adminCancel}
         </button>
         {showDelete ? (
           <button
@@ -1290,7 +1291,7 @@ function ServiceForm({
             onClick={onDelete}
             disabled={busy || disabled}
           >
-            {t.adminDelete}
+            <UiIcon name="trash" className="admin-polish-icon"/>{t.adminDelete}
           </button>
         ) : null}
       </div>

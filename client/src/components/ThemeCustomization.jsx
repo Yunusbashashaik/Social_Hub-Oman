@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useState } from "react";
 import {
   CARD_THEMES, FOOTER_THEMES, DEFAULT_CARD_THEME, DEFAULT_FOOTER_THEME,
@@ -74,13 +75,14 @@ function Field({field,section,value,change,lang,disabled,quick=false}) {
   const [key,en,ar,type,...args]=field;
   const id=`theme-${section}-${quick?"quick-":""}${key}`;
   const label=choose(lang,en,ar);
+  const iconName=type==="color"?"palette":type==="toggle"?"bolt":type==="range"?"sliders":type==="number"?"grid":"sliders";
   const input=type==="select" ? <select id={id} value={value} onChange={e=>change(key,e.target.value)} disabled={disabled}>
     {args[0].map(([v,english,arabic])=><option key={v} value={v}>{choose(lang,english,arabic)}</option>)}
   </select> : type==="number" ? <NumberField id={id} value={value} onChange={v=>change(key,v)} min={args[0]} max={args[1]} disabled={disabled}/> :
     type==="toggle" ? <div className="theme-toggle"><input id={id} type="checkbox" checked={value} disabled={disabled} onChange={e=>change(key,e.target.checked)} /><span>{value?choose(lang,"ON","تشغيل"):choose(lang,"OFF","إيقاف")}</span></div> :
     type==="range" ? <div className="theme-range"><input id={id} type="range" min={args[0]} max={args[1]} step="1" value={value} disabled={disabled} onChange={e=>change(key,Number(e.target.value))}/><output htmlFor={id}>{value}{args[2]}</output></div> :
     <div className="theme-color"><input id={id} type="color" value={value} disabled={disabled} onChange={e=>change(key,e.target.value)}/><output htmlFor={id}>{value.toUpperCase()}</output></div>;
-  return quick?<label htmlFor={id}>{label}{input}</label>:<div className="theme-control"><label htmlFor={id}>{label}</label>{input}</div>;
+  return quick?<label htmlFor={id}><span className="polish-label"><UiIcon name={iconName} className="admin-polish-icon"/>{label}</span>{input}</label>:<div className="theme-control"><label htmlFor={id}><span className="polish-label"><UiIcon name={iconName} className="admin-polish-icon"/>{label}</span></label>{input}</div>;
 }
 function Swatches({themes,selected,onSelect,lang,disabled}) {
   return <div className="theme-swatches">
@@ -152,14 +154,14 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
   return <section className="oman-theme-editor" aria-label={t.adminThemeTitle}>
     <div className="theme-topline">
       <p>{choose(lang,"Customize the whole website, cards, footer animation and button effects independently.","خصص تصميم البطاقات وحركة التذييل بشكل مستقل.")}</p>
-      <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
+      <button className="btn btn-ghost" type="button" disabled={busy} onClick={resetAll}><UiIcon name="refresh" className="admin-polish-icon"/>{choose(lang,"Reset All","إعادة ضبط الكل")}</button>
     </div>
     <p className="theme-hint">{choose(lang,"Reset applies the default for that section immediately. Other settings save only when you press Save & Apply.","تعيد إعادة الضبط التصميم الأصلي فوراً. تحفظ الإعدادات الأخرى عند الضغط على حفظ وتطبيق.")}</p>
     <div className="theme-tabs">
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeSite} onClick={()=>setTab("websiteTheme")}>{choose(lang,"Website Theme","تصميم الموقع")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}>{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}>{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
-      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}>{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeSite} onClick={()=>setTab("websiteTheme")}><UiIcon name="globe" className="admin-polish-icon"/>{choose(lang,"Website Theme","تصميم الموقع")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeCard} onClick={()=>setTab("cardTheme")}><UiIcon name="card" className="admin-polish-icon"/>{choose(lang,"Subscription Card Settings","إعدادات بطاقات الاشتراك")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={tab==="footerTheme"} onClick={()=>setTab("footerTheme")}><UiIcon name="footer" className="admin-polish-icon"/>{choose(lang,"Footer Animation Settings","إعدادات حركة التذييل")}</button>
+      <button type="button" className="btn btn-primary" disabled={busy} aria-pressed={activeHover} onClick={()=>setTab("buttonHover")}><UiIcon name="sparkles" className="admin-polish-icon"/>{choose(lang,"Button Hover Effects","تأثيرات الأزرار")}</button>
     </div>
     {error&&<p className="error-text" role="alert">{error}</p>}
     {activeSite ? <WebsiteThemeSettings value={siteTheme} onChange={setSiteTheme} lang={lang} busy={busy} t={t}
@@ -173,8 +175,8 @@ export default function ThemeCustomization({settings,services,t,lang,onSave}) {
             change={activeCard?changeCard:changeFooter} lang={lang} disabled={busy}/>)}
         </div>
         <div className="theme-actions">
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}>{activeCard?choose(lang,"Reset Cards","إعادة ضبط البطاقات"):choose(lang,"Reset Footer","إعادة ضبط التذييل")}</button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>{busy?t.adminWorking:choose(lang,"Save & Apply","حفظ وتطبيق")}</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}><UiIcon name="refresh" className="admin-polish-icon"/>{activeCard?choose(lang,"Reset Cards","إعادة ضبط البطاقات"):choose(lang,"Reset Footer","إعادة ضبط التذييل")}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={save}><UiIcon name="save" className="admin-polish-icon"/>{busy?t.adminWorking:choose(lang,"Save & Apply","حفظ وتطبيق")}</button>
         </div>
       </div>
       <div className="theme-panel theme-preview-panel">

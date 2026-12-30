@@ -1,3 +1,4 @@
+import { UiIcon } from "./UiIcon.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { INTRO_TIMINGS, WEBSITE_THEMES } from "@shared/websiteTheme.js";
 
@@ -36,10 +37,10 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
           <h3>{say(lang,"Custom accents","الألوان المخصصة")}</h3>
           <label className="theme-control">{say(lang,"Primary color","اللون الأساسي")}<span className="theme-color">
             <input aria-label={say(lang,"Primary color","اللون الأساسي")} type="color" disabled={busy||value.theme==="original"} value={value.primaryColor||selected.colors[0]} onChange={e=>change("primaryColor",e.target.value)}/>
-            <button className="btn btn-ghost" type="button" disabled={busy||!value.primaryColor} onClick={()=>change("primaryColor","")}>{say(lang,"Default","افتراضي")}</button></span></label>
+            <button className="btn btn-ghost" type="button" disabled={busy||!value.primaryColor} onClick={()=>change("primaryColor","")}><UiIcon name="refresh" className="admin-polish-icon"/>{say(lang,"Default","افتراضي")}</button></span></label>
           <label className="theme-control">{say(lang,"Secondary color","اللون الثانوي")}<span className="theme-color">
             <input aria-label={say(lang,"Secondary color","اللون الثانوي")} type="color" disabled={busy||value.theme==="original"} value={value.secondaryColor||selected.colors[1]} onChange={e=>change("secondaryColor",e.target.value)}/>
-            <button className="btn btn-ghost" type="button" disabled={busy||!value.secondaryColor} onClick={()=>change("secondaryColor","")}>{say(lang,"Default","افتراضي")}</button></span></label>
+            <button className="btn btn-ghost" type="button" disabled={busy||!value.secondaryColor} onClick={()=>change("secondaryColor","")}><UiIcon name="refresh" className="admin-polish-icon"/>{say(lang,"Default","افتراضي")}</button></span></label>
           <h3>{say(lang,"Independent overrides","تخصيص مستقل")}</h3>
           <label className="theme-control">{say(lang,"Use separate card theme settings (otherwise follows website theme)","استخدم إعدادات البطاقة المستقلة (وإلا يتبع تصميم الموقع)")}<span className="theme-toggle"><input type="checkbox" disabled={busy} checked={value.cardOverride} onChange={e=>change("cardOverride",e.target.checked)}/></span></label>
           <label className="theme-control">{say(lang,"Use separate footer theme settings (otherwise follows website theme)","استخدم إعدادات التذييل المستقلة (وإلا يتبع تصميم الموقع)")}<span className="theme-toggle"><input type="checkbox" disabled={busy||value.theme==="original"} checked={value.footerOverride} onChange={e=>change("footerOverride",e.target.checked)}/></span></label>
@@ -60,8 +61,8 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
         </div>
       </div>
       <div className="theme-actions">
-        <button type="button" className="btn btn-ghost" disabled={busy} onClick={onReset}>{say(lang,"Reset Website Theme","إعادة ضبط تصميم الموقع")}</button>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}>{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
+        <button type="button" className="btn btn-ghost" disabled={busy} onClick={onReset}><UiIcon name="refresh" className="admin-polish-icon"/>{say(lang,"Reset Website Theme","إعادة ضبط تصميم الموقع")}</button>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}><UiIcon name="save" className="admin-polish-icon"/>{busy?t.adminWorking:say(lang,"Save & Apply","حفظ وتطبيق")}</button>
       </div>
     </div>
     <div className="theme-panel website-theme-preview-panel">
@@ -69,9 +70,9 @@ export default function WebsiteThemeSettings({value,onChange,onSave,onReset,lang
         <div><h2>{say(lang,"Live Whole Website Preview","معاينة الموقع بالكامل")}</h2>
           <p className="theme-hint">{say(lang,"Scroll inside the preview. Try the cart and service dialogs; no orders, form submissions or draft settings are saved.","مرر داخل المعاينة وجرب السلة ونوافذ الخدمات دون حفظ الطلبات أو الإعدادات.")}</p></div>
         <div className="theme-tabs">
-          <button type="button" className="btn btn-ghost" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}>{say(lang,"Desktop","الكمبيوتر")}</button>
-          <button type="button" className="btn btn-ghost" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}>{say(lang,"Mobile","الهاتف")}</button>
-          <button type="button" className="btn btn-primary" disabled={!value.introEnabled} onClick={()=>{setPreviewValue(value);setReplay(n=>n+1);}}>{say(lang,"Replay Logo Opening","إعادة حركة الشعار")}</button>
+          <button type="button" className="btn btn-ghost" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}><UiIcon name="desktop" className="admin-polish-icon"/>{say(lang,"Desktop","الكمبيوتر")}</button>
+          <button type="button" className="btn btn-ghost" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}><UiIcon name="mobile" className="admin-polish-icon"/>{say(lang,"Mobile","الهاتف")}</button>
+          <button type="button" className="btn btn-primary" disabled={!value.introEnabled} onClick={()=>{setPreviewValue(value);setReplay(n=>n+1);}}><UiIcon name="sparkles" className="admin-polish-icon"/>{say(lang,"Replay Logo Opening","إعادة حركة الشعار")}</button>
         </div>
       </div>
       <div className={"website-theme-frame-wrap "+(device==="mobile"?"is-mobile":"")}>
