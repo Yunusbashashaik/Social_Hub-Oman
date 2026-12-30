@@ -557,3 +557,83 @@ html[data-website-theme]:not([data-website-card-override="true"]) body .home-mai
 html[data-website-theme] .subscription-plan-glass .active .neon-plan-label i{
   border-color:var(--t-a);background:var(--t-text);box-shadow:0 0 6px color-mix(in srgb,var(--t-a) 55%,transparent);
 }
+
+/* A frosted catalog surface follows the selected wallpaper's palette. Original
+   inherits the Oman navy/blue/indigo identity, not another country's colors. */
+html:not([data-website-theme]){
+  --t-bg:#081425;--t-text:#f0f8ff;--t-muted:#c0d2e9;
+  --t-a:#79c9ff;--t-b:#a569ff;--t-panel:#1b3153;--t-panel2:#15223c;--t-surf:#091525;
+  --t-border:#79c9ff80;--t-back:linear-gradient(145deg,#0e223d,#091525 70%,#171c38);
+  --t-cta:linear-gradient(135deg,#245da9,#49458d);
+}
+html{
+  --store-frost-blur:14px;
+  --store-frost-opacity:78%;
+  --store-developer-color:color-mix(in srgb,var(--t-a) 72%,var(--t-text));
+}
+html:is([data-website-theme="clay"],[data-website-theme="editorial"]){
+  --store-frost-opacity:84%;
+  --store-developer-color:color-mix(in srgb,var(--t-a) 72%,var(--t-text));
+}
+/* The catalog has its own static, softly lit background behind the glass. A
+   repeating radial fade provides a visible backdrop even on long catalogs,
+   without loading or animating a second copy of the full-resolution wallpaper. */
+html body .home-main .catalog-band{
+  background:
+    radial-gradient(ellipse at 15% 30%,color-mix(in srgb,var(--t-a) 19%,transparent),transparent 66%),
+    radial-gradient(ellipse at 94% 72%,color-mix(in srgb,var(--t-b) 18%,transparent),transparent 63%),
+    var(--t-back)!important;
+  background-size:100% 720px,100% 940px,auto!important;
+  background-repeat:repeat-y,repeat-y,no-repeat!important;
+  border-color:var(--t-border)!important;
+}
+/* No forced blur/filter of product art or text, no motion or compositor hint.
+   Independent card overrides (including their own blur control) stay intact. */
+html:not([data-website-card-override="true"]) body .home-main .catalog-band .card.service-card.neon-subscription{
+  background:
+    radial-gradient(ellipse at 4% 0%,color-mix(in srgb,var(--t-a) 20%,transparent),transparent 62%),
+    linear-gradient(145deg,
+      color-mix(in srgb,var(--t-panel) var(--store-frost-opacity),transparent),
+      color-mix(in srgb,var(--t-surf) var(--store-frost-opacity),transparent) 58%,
+      color-mix(in srgb,var(--t-panel2) var(--store-frost-opacity),transparent))!important;
+  -webkit-backdrop-filter:blur(var(--store-frost-blur)) saturate(1.12)!important;
+  backdrop-filter:blur(var(--store-frost-blur)) saturate(1.12)!important;
+}
+html[data-website-theme="prism"]:not([data-website-card-override="true"]) body .home-main .catalog-band .card.service-card.neon-subscription{
+  border-color:color-mix(in srgb,var(--t-a) 55%,var(--t-b))!important;
+}
+@media(max-width:780px){html{--store-frost-blur:7px;--store-frost-opacity:84%;}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html:not([data-website-card-override="true"]) body .home-main .catalog-band .card.service-card.neon-subscription{
+    --store-frost-opacity:92%;
+  }
+}
+
+/* Theme-matched plan selection, navigation accents, form controls and footer
+   dividers. Keep status badges, product artwork and social-service marks intact. */
+html[data-website-theme] body .subscription-plan-glass .neon-plan-options button.active{
+  background:linear-gradient(125deg,color-mix(in srgb,var(--t-a) 24%,var(--t-panel)),var(--t-panel2))!important;
+}
+html body .site-header .cart-badge{
+  background:var(--t-cta)!important;color:white!important;border-color:var(--t-border)!important;
+}
+html[data-website-theme] body .site-header :is(.nav-dropdown-panel a,.nav-dropdown-more):hover{
+  color:var(--t-text)!important;background:color-mix(in srgb,var(--t-a) 21%,var(--t-panel))!important;
+}
+html[data-website-theme] .glass-modal:not(.admin-login-modal) :is(.how-steps strong,.contact-details li span){
+  color:var(--t-text)!important;
+}
+html:not([data-website-footer-override="true"]) .app-shell > footer.site-footer :is(.footer-contact-block,.developer-credit){
+  border-color:color-mix(in srgb,var(--t-a) 48%,transparent)!important;
+}
+/* The developer's animated lettering and caret are always the website color.
+   The footer's independent animation may be darker than a light website preset,
+   so use a lighter version of that same color for this case. */
+html[data-website-footer-override="true"]:is([data-website-theme="clay"],[data-website-theme="editorial"]){
+  --store-developer-color:color-mix(in srgb,var(--t-a) 46%,#fff);
+}
+html body .app-shell > footer.site-footer .footer-grid .developer-credit .footer-developer-name,
+html body .app-shell > footer.site-footer .footer-grid .developer-credit span[aria-hidden="true"]{
+  color:var(--store-developer-color)!important;
+  text-shadow:0 0 10px color-mix(in srgb,var(--t-a) 24%,transparent)!important;
+}
