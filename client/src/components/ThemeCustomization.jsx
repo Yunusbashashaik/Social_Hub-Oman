@@ -45,7 +45,9 @@ const cardFields = [
   ["glowStrength","Glow intensity","شدة التوهج","range",0,100,"%"],
   ["glowStyle","Rounded border glow style","أسلوب توهج الحافة","select",opts(CARD_GLOW_STYLES)],
   ["glowColorMode","Border glow colour mode","نمط لون توهج الحافة","select",colorModes],
-  ["glowColor","Custom border glow colour","لون توهج الحافة","color"],
+  ["glowColor","Custom border glow colour 1","لون توهج الحافة 1","color"],
+  ["glowColor2","Custom border glow colour 2","لون توهج الحافة 2","color"],
+  ["glowColor3","Custom border glow colour 3","لون توهج الحافة 3","color"],
   ["glowSpeed","Border glow speed","سرعة توهج الحافة","select",speeds],
   ["color","Colour mode","نمط اللون","select",modes],
   ["colorValue","Custom theme colour","لون مخصص","color"],
@@ -81,7 +83,7 @@ const cardFields = [
 const cardGroups=[
   {id:"surface",icon:"palette",en:"Background & glass",ar:"الخلفية والزجاج",keys:["theme","animation","speed","intensity","brightness","blur","color","colorValue","transparency","hover"]},
   {id:"layout",icon:"grid",en:"Layout, size & spacing",ar:"التخطيط والحجم والمسافات",keys:["layout","sizeMode","width","height","cardRadius","cardBorderWidth","cardPadding","cardGapX","cardGapY","cardShadowStrength"]},
-  {id:"glow",icon:"sparkles",en:"Rounded border glow",ar:"توهج الحواف المستديرة",keys:["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowSpeed"]},
+  {id:"glow",icon:"sparkles",en:"Rounded border glow",ar:"توهج الحواف المستديرة",keys:["glow","glowStrength","glowStyle","glowColorMode","glowColor","glowColor2","glowColor3","glowSpeed"]},
   {id:"image",icon:"image",en:"Service image",ar:"صورة الخدمة",keys:["imageSize","imageRadius","imageFit","imageBackgroundOpacity"]},
   {id:"text",icon:"file",en:"Text & pricing",ar:"النص والأسعار",keys:["textAlign","titleSize","descriptionSize","priceSize","textColorMode","textColor","priceColorMode","priceColor"]},
   {id:"button",icon:"bolt",en:"View Plans button",ar:"زر عرض الخطط",keys:["button","buttonRadius","buttonHeight","buttonFontSize","buttonColorMode","buttonColor"]},
@@ -237,7 +239,7 @@ export default function ThemeCustomization({settings,services,t,lang,onSave,onUp
         {activeCard?<div className="card-settings-groups">{cardGroups.map(group=><details className="card-settings-group" key={group.id} data-card-settings-group={group.id} open={["surface","glow"].includes(group.id)}>
           <summary><UiIcon name={group.icon} className="admin-polish-icon"/><span>{choose(lang,group.en,group.ar)}</span><UiIcon name="chevron" className="card-group-chevron"/></summary>
           <div className="card-group-body"><div className="theme-control-list">
-            {group.keys.map(key=>{const field=cardFields.find(item=>item[0]===key);const colorMode={glowColor:"glowColorMode",textColor:"textColorMode",priceColor:"priceColorMode",buttonColor:"buttonColorMode"}[key];return <Field key={key} field={field} section={tab} value={card[key]} change={changeCard} lang={lang} disabled={busy||Boolean(colorMode&&card[colorMode]!=="custom")}/>})}
+            {group.keys.map(key=>{const field=cardFields.find(item=>item[0]===key);const colorMode={glowColor:"glowColorMode",glowColor2:"glowColorMode",glowColor3:"glowColorMode",textColor:"textColorMode",priceColor:"priceColorMode",buttonColor:"buttonColorMode"}[key];return <Field key={key} field={field} section={tab} value={card[key]} change={changeCard} lang={lang} disabled={busy||Boolean(colorMode&&card[colorMode]!=="custom")}/>})}
           </div>
           {group.id==="text"&&<p className="theme-hint">{choose(lang,"Subtitle size changes the short text on each subscription card; the full description stays in View Plans.","يتغير حجم الوصف المختصر فقط؛ يبقى الوصف الكامل في عرض الخطط.")}</p>}
           <button className="btn btn-ghost" type="button" disabled={busy} onClick={()=>resetCardGroup(group.keys)}><UiIcon name="refresh" className="admin-polish-icon"/>{choose(lang,"Reset this group","إعادة ضبط هذه المجموعة")}</button>

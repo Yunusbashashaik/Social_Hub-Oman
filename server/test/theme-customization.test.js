@@ -85,8 +85,8 @@ test('all nine rounded glow styles and advanced card controls validate safely wi
     for(const invalid of [-1,max+1,min-.5,'0']) assert.throws(()=>validateSettings({cardTheme:{[key]:invalid}}),/Invalid cardTheme/,key);
     if(min>1) assert.throws(()=>validateSettings({cardTheme:{[key]:min-1}}),/Invalid cardTheme/,key);
   }
-  for(const valid of [{glowSpeed:'fast',glowColorMode:'custom',glowColor:'#e1c077'},{textAlign:'center',imageFit:'contain'},{textColorMode:'custom',textColor:'#b0f7ff',priceColorMode:'custom',priceColor:'#f0d7ac',buttonColorMode:'custom',buttonColor:'#345789'}]) assert.ok(isThemeSettings('cardTheme',valid));
-  for(const invalid of [{glowStyle:'raw-css'},{glowColor:'url(x)'},{glowSpeed:'turbo'},{glowColorMode:'invalid'},{textColorMode:'invalid'},{textColor:'inherit'},{imageFit:'fill'},{textAlign:'justify'},{buttonColor:'red'}]) assert.throws(()=>validateSettings({cardTheme:invalid}),/Invalid cardTheme/);
+  for(const valid of [{glowSpeed:'fast',glowColorMode:'custom',glowColor:'#e1c077',glowColor2:'#ff3299',glowColor3:'#53f7df'},{textAlign:'center',imageFit:'contain'},{textColorMode:'custom',textColor:'#b0f7ff',priceColorMode:'custom',priceColor:'#f0d7ac',buttonColorMode:'custom',buttonColor:'#345789'}]) assert.ok(isThemeSettings('cardTheme',valid));
+  for(const invalid of [{glowStyle:'raw-css'},{glowColor:'url(x)'},{glowColor2:'wrong'},{glowColor3:'url(x)'},{glowSpeed:'turbo'},{glowColorMode:'invalid'},{textColorMode:'invalid'},{textColor:'inherit'},{imageFit:'fill'},{textAlign:'justify'},{buttonColor:'red'}]) assert.throws(()=>validateSettings({cardTheme:invalid}),/Invalid cardTheme/);
   const legacy=normalizeThemeSettings('cardTheme',{glow:false,glowStrength:42,theme:'gold'});
   assert.equal(legacy.glow,false);assert.equal(legacy.glowStrength,42);assert.equal(legacy.glowStyle,'orbit');
   assert.equal(legacy.theme,'gold');assert.equal(legacy.cardRadius,0);
@@ -109,7 +109,7 @@ test('API saves theme settings independently, protects authentication, and prese
   let app;
   try {
     app=await createApp(pool,dir);
-    const cardTheme={...DEFAULT_CARD_THEME,theme:'gold',layout:'horizontal',sizeMode:'custom',width:310,height:220,glowStyle:'comet',glowColorMode:'custom',glowColor:'#efca73',glowSpeed:'fast',glowStrength:42,cardRadius:29,cardBorderWidth:2,cardPadding:14,cardGapX:16,cardGapY:18,cardShadowStrength:45,imageSize:72,imageRadius:18,imageFit:'contain',imageBackgroundOpacity:44,textAlign:'left',titleSize:18,descriptionSize:13,priceSize:19,textColorMode:'custom',textColor:'#f1f2ff',priceColorMode:'custom',priceColor:'#f4dcad',buttonRadius:15,buttonHeight:48,buttonFontSize:14,buttonColorMode:'custom',buttonColor:'#3867a0',badgeRadius:14,badgeFontSize:11};
+    const cardTheme={...DEFAULT_CARD_THEME,theme:'gold',layout:'horizontal',sizeMode:'custom',width:310,height:220,glowStyle:'comet',glowColorMode:'custom',glowColor:'#efca73',glowColor2:'#ab43ec',glowColor3:'#64f0c2',glowSpeed:'fast',glowStrength:42,cardRadius:29,cardBorderWidth:2,cardPadding:14,cardGapX:16,cardGapY:18,cardShadowStrength:45,imageSize:72,imageRadius:18,imageFit:'contain',imageBackgroundOpacity:44,textAlign:'left',titleSize:18,descriptionSize:13,priceSize:19,textColorMode:'custom',textColor:'#f1f2ff',priceColorMode:'custom',priceColor:'#f4dcad',buttonRadius:15,buttonHeight:48,buttonFontSize:14,buttonColorMode:'custom',buttonColor:'#3867a0',badgeRadius:14,badgeFontSize:11};
     const footerTheme={...DEFAULT_FOOTER_THEME,theme:'aurora',primary:'#25e9b0',secondary:'#7959ff',speed:'fast'};
     await request(app).put('/api/admin/settings').send({cardTheme}).expect(401);
     await request(app).put('/api/admin/settings').send({buttonHover:'liquid'}).expect(401);

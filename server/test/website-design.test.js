@@ -10,9 +10,13 @@ test("advanced design validates, persists, and keeps profile/previous history pr
  const db={query:async()=>[[...rows].map(([key,value])=>({key,value}))],execute:async(_sql,[key,value])=>{rows.set(key,value);return[{}];}};
  const base=normalizeWebsiteDesign(DEFAULT_WEBSITE_DESIGN);
  const overrides={...base.overrides,palette:{...base.overrides.palette,primary:"#123456"},header:{...base.overrides.header,nameEn:"Fixture brand"}};
- const previous=designSnapshotFromSettings({websiteDesign:base});
- const design=normalizeWebsiteDesign({...base,overrides,profiles:[{id:"fixture-1",name:"Private profile",design:designSnapshotFromSettings({websiteDesign:{overrides}})}],activeProfileId:"fixture-1",previous});
+ const previous=designSnapshotFromSettings({websiteDesign:base,cardTheme:{glowColor:"#123456",glowColor2:"#aa22cc",glowColor3:"#11bb77",glowColorMode:"custom"}});
+ const design=normalizeWebsiteDesign({...base,overrides,profiles:[{id:"fixture-1",name:"Private profile",design:designSnapshotFromSettings({websiteDesign:{overrides},cardTheme:{glowColor:"#123456",glowColor2:"#ff33aa",glowColor3:"#22ee99",glowColorMode:"custom"}})}],activeProfileId:"fixture-1",previous});
  assert.ok(isWebsiteDesign(design));
+ assert.equal(design.previous.cardTheme.glowColor2,"#aa22cc");
+ assert.equal(design.profiles[0].design.cardTheme.glowColor3,"#22ee99");
+ const legacy=designSnapshotFromSettings({cardTheme:{glowColor:"#456789",glowColorMode:"custom"}});
+ assert.equal(legacy.cardTheme.glowColor,"#456789");assert.equal(legacy.cardTheme.glowColor2,"#b78bff");assert.equal(legacy.cardTheme.glowColor3,"#64f0c2");
  await putSettings(db,{websiteDesign:design});
  assert.deepEqual((await getSettings(db)).websiteDesign,design);
  await putSettings(db,{buttonHover:"existing"});
