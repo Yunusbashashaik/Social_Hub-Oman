@@ -367,3 +367,13 @@ html[data-design-admin-complaint-background] body :is(.public-complaint-polish,.
 html:is([data-design-admin-complaint-text],[data-design-complaint-auto-ink]) body :is(.public-complaint-polish,.design-complaint-dialog,.public-complaint-modal,.complaint-page,.complaint-success-polish){
  --polish-ink:var(--text)!important;--polish-muted:var(--muted)!important;
 }
+
+/* Explicit panel customizations outrank the shared whole-site palette in
+   the real dialogs (including when a custom palette is simultaneously active). */
+html[data-design-admin-about-background] body .glass-modal.design-about-dialog:not(.admin-login-modal){background:var(--design-admin-about-background)!important;}
+html[data-design-admin-complaint-background] body .glass-modal.design-complaint-dialog:not(.admin-login-modal){background:var(--design-admin-complaint-background)!important;}
+html[data-design-admin-login-background] body .glass-modal.admin-login-modal{background:var(--design-admin-login-background)!important;}
+html:is([data-design-admin-about-text],[data-design-about-auto-ink]) body .glass-modal.design-about-dialog:not(.admin-login-modal){color:var(--text)!important;}
+html:is([data-design-admin-complaint-text],[data-design-complaint-auto-ink]) body .glass-modal.design-complaint-dialog:not(.admin-login-modal){color:var(--text)!important;}
+html[data-design-admin-complaint-button] body .glass-modal.design-complaint-dialog .complaint-form .btn.btn-primary:not(:disabled):not([data-button-hover="liquid"]),
+html[data-design-admin-complaint-button] body .complaint-page .complaint-form .btn.btn-primary:not(:disabled):not([data-button-hover="liquid"]){background:var(--design-admin-complaint-button)!important;color:var(--design-complaint-button-ink)!important;border-color:var(--design-admin-complaint-button)!important;}
