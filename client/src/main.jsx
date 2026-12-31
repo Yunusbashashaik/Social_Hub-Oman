@@ -15,6 +15,7 @@ import "./frosted-subscriptions.css";
 import "./website-entrance.css";
 import "./advanced-website-design.css";
 import "./advanced-design-editor.css";
+import "./scroll-performance.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

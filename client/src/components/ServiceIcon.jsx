@@ -43,9 +43,9 @@ export default function ServiceIcon({ service, size = "md", eager = false }) {
             }}
           />
         ) : null}
-        <span hidden={Boolean(imageUrl)} className="service-icon-fallback">
+        {!imageUrl && <span className="service-icon-fallback">
           {renderFallback(id, accent, name)}
-        </span>
+        </span>}
       </span>
     </div>
   );

@@ -63,11 +63,40 @@ export default function useScrollMotion(rootRef) {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive:true });
+    // Mark a scroll burst only once, without React renders or layout reads.
+    // Capture also sees the admin's native scrolling containers.
+    const html=document.documentElement;
+    const idleDelay=400;
+    let active=false, lastScroll=0, idleTimer=0;
+    const setActive=value=>{
+      if(active===value)return;
+      active=value;
+      html.toggleAttribute("data-scroll-active",value);
+      window.dispatchEvent(new CustomEvent("gs:scroll-activity",{detail:value}));
+    };
+    const checkIdle=()=>{
+      const remaining=idleDelay-(performance.now()-lastScroll);
+      if(remaining>0){idleTimer=window.setTimeout(checkIdle,remaining);return;}
+      idleTimer=0;setActive(false);
+    };
+    const activity=()=>{
+      lastScroll=performance.now();
+      if(!active)setActive(true);
+      if(!idleTimer)idleTimer=window.setTimeout(checkIdle,idleDelay);
+    };
+    window.addEventListener("scroll",activity,{capture:true,passive:true});
+    window.addEventListener("wheel",activity,{capture:true,passive:true});
+    window.addEventListener("touchmove",activity,{capture:true,passive:true});
+
     return () => {
-      reveal?.disconnect(); viewport?.disconnect(); resize?.disconnect(); mutations.disconnect();
+      reveal?.disconnect(); viewport?.disconnect(); footerObserver?.disconnect(); resize?.disconnect(); mutations.disconnect();
       observed.forEach(el=>delete el.dataset.cardOffscreen); observed.clear();
       reduced.removeEventListener("change",onMotionChange);
       window.removeEventListener("scroll",onScroll);
+      window.removeEventListener("scroll",activity,true);
+      window.removeEventListener("wheel",activity,true);
+      window.removeEventListener("touchmove",activity,true);
+      window.clearTimeout(idleTimer);setActive(false);
     };
   }, [rootRef]);
 }

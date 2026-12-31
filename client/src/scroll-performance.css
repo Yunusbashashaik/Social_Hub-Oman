@@ -1,0 +1,27 @@
+/* The abstract catalog backdrop needs only a moderate radius. Keep real
+   blur continuously, avoid mid-scroll filter/layer changes, and retain the
+   explicit independent blur setting exactly. */
+html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="website"][data-card-theme][data-card-layout]{
+  --frost-blur:10px;
+}
+@media(max-width:780px){
+  html body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance="website"][data-card-theme][data-card-layout]{--frost-blur:8px;}
+}
+/* Pause expensive decorative movement during native scrolling, without
+   changing the configured design, palette, geometry, or filter layers. */
+html[data-scroll-active] body .card-frost-stage .card.service-card.neon-subscription .card-edge-glow,
+html[data-scroll-active] body .card-frost-stage .card.service-card.neon-subscription[data-card-appearance][data-card-theme][data-card-layout]::before,
+html[data-scroll-active] body .card-frost-stage .card.service-card.neon-subscription .service-offer-badge,
+html[data-scroll-active] body .site-header .brand-mark-wrap::after,
+html[data-scroll-active] body .site-footer .brand-mark-wrap::after,
+html[data-scroll-active] body .site-footer::before,
+html[data-scroll-active] body .site-footer::after,
+html[data-scroll-active] body .site-footer :is(.custom-footer-atmosphere,.website-footer-atmosphere) *,
+html[data-scroll-active] body .site-footer .footer-developer-name,
+html body .site-footer[data-footer-offscreen="true"]::before,
+html body .site-footer[data-footer-offscreen="true"]::after,
+html body .site-footer[data-footer-offscreen="true"] :is(.custom-footer-atmosphere,.website-footer-atmosphere) *,
+html body .site-footer[data-footer-offscreen="true"] .footer-developer-name,
+html body .site-footer[data-footer-offscreen="true"] .brand-mark-wrap::after {
+  animation-play-state:paused!important;
+}
