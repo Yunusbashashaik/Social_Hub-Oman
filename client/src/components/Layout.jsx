@@ -33,6 +33,20 @@ import { websiteThemePreview } from "../lib/websiteThemeRuntime.js";
 const smoothBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 const normalNavigation = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
+// Reload the homepage document even when only its hash differs; preserve the
+// actual Link href so deployments at a subpath also navigate correctly.
+function reloadHomepage(event) {
+  event.preventDefault();
+  const home = new URL(event.currentTarget.href);
+  if (home.pathname === window.location.pathname && home.search === window.location.search) {
+    window.history.replaceState(window.history.state, "", home.href);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.location.reload();
+  } else {
+    window.location.assign(home.href);
+  }
+}
+
 function formatWhatsAppDisplay(num) {
   const digits = String(num || "").replace(/\D/g, "");
   return digits ? `+${digits}` : "";
@@ -190,14 +204,15 @@ export default function Layout({ lang, setLang, t }) {
 
   const handleHomeLink = useCallback(event => {
     if (!normalNavigation(event)) return;
+    if (!websiteThemePreview) { reloadHomepage(event); return; }
     event.preventDefault();
     goHome();
   }, [goHome]);
 
-  // On the homepage the logo plays the approved glass reflection in place.
-  // From other pages (or in a new tab) it is still a real homepage link.
+  // Draft admin previews retain their local state; public storefront clicks reload.
   const handleLogo = useCallback(event => {
     if (!normalNavigation(event)) return;
+    if (!websiteThemePreview) { reloadHomepage(event); return; }
     if (isHome) event.preventDefault();
     setBrandCycle(v => v + 1);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -361,7 +376,7 @@ export default function Layout({ lang, setLang, t }) {
       <header className="site-header" data-design-header-scroll={designHeader?.scroll || "theme"} data-design-brand-name={designHeader?.brandName || "theme"}>
         <div className="container header-inner">
           <Link to="/" className="logo" aria-label={localizedDesignText(designHeader,"name",lang,"Social Hub")} onClick={handleLogo}>
-            <Logo key={brandCycle} showTagline lang={lang} headerLogo />
+            <Logo key={brandCycle} showTagline lang={lang} headerLogo animated />
           </Link>
 
           <nav className={`site-nav${menuOpen ? " open" : ""}`} aria-label="Primary">
@@ -499,7 +514,7 @@ export default function Layout({ lang, setLang, t }) {
         <div className="container footer-grid footer-grid--compact">
           <div className="footer-brand-block">
             <strong className="footer-brand">
-              <Logo className="logo-footer" lang={lang} />
+              <Logo className="logo-footer" lang={lang} animated />
             </strong>
             {designFooter?.owners!=="hide" && (<p className="footer-meta-line">
               <span>{t.ownedManagedBy} {ownersText}</span>
